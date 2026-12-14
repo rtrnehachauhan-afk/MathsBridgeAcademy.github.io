@@ -1,4 +1,4 @@
-// Shared chapter navigation: Prev / Dashboard / Next, fixed at the bottom of every chapter page.
+// Shared navigation: Prev / Dashboard / Next, fixed at the bottom of every chapter, test and practice page.
 // When you add or remove a chapter file, update CHAPTERS below.
 (function(){
   var CHAPTERS={
@@ -7,11 +7,15 @@
     icse_9:[1,2,3,4,5,6,8,9,11,12,16,17,18,21],
     icse_10:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,23,24,25]
   };
-  var m=location.pathname.match(/(\w+?_\d+)_ch(\d+)\.html$/);
+  // Non-chapter pages that follow the chapters, in dashboard order.
+  var EXTRAS={cbse_10:['tests'],icse_10:['tests','practice']};
+  var m=location.pathname.match(/(\w+?_\d+)_(ch\d+|tests|practice)\.html$/);
   if(!m) return;
-  var key=m[1], n=+m[2], list=CHAPTERS[key]||[], i=list.indexOf(n);
-  var prev=i>0?key+'_ch'+list[i-1]+'.html':null;
-  var next=i>=0&&i<list.length-1?key+'_ch'+list[i+1]+'.html':null;
+  var key=m[1];
+  var pages=(CHAPTERS[key]||[]).map(function(n){return 'ch'+n;}).concat(EXTRAS[key]||[]);
+  var i=pages.indexOf(m[2]);
+  var prev=i>0?key+'_'+pages[i-1]+'.html':null;
+  var next=i>=0&&i<pages.length-1?key+'_'+pages[i+1]+'.html':null;
 
   var css=document.createElement('style');
   css.textContent=
