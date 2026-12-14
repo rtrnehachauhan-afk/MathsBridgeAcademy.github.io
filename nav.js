@@ -19,7 +19,7 @@
 
   var css=document.createElement('style');
   css.textContent=
-    '.mba-nav{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9999;display:flex;gap:6px;'+
+    '.mba-nav{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:90;display:flex;gap:6px;'+
     'background:#2D5A3D;padding:6px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-family:"Segoe UI",system-ui,sans-serif}'+
     '.mba-nav a{font-size:13px;font-weight:700;color:#fff;text-decoration:none;padding:8px 14px;border-radius:9px;'+
     'border:2px solid rgba(255,255,255,.3);white-space:nowrap}'+
