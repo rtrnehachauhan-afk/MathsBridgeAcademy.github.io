@@ -119,8 +119,8 @@
     document.body.appendChild(top);
   }
 
-  // 4. Hide the bar while scrolling down, show it when scrolling up or near the top/bottom
-  var lastY=window.scrollY;
+  // 4. Hide the bar while scrolling down; show it again when scrolling stops, on scroll up, or near the top/bottom
+  var lastY=window.scrollY, idle=null;
   window.addEventListener('scroll',function(){
     var y=window.scrollY, nearEnd=y+window.innerHeight>=document.documentElement.scrollHeight-80;
     var hide=y>lastY+4&&y>200&&!nearEnd&&menu.hidden;
@@ -128,5 +128,7 @@
     else if(y<lastY-4||y<=200||nearEnd) nav.classList.remove('mba-hide');
     if(top) top.classList.toggle('mba-show',y>600);
     lastY=y;
+    clearTimeout(idle);
+    idle=setTimeout(function(){nav.classList.remove('mba-hide');},500);
   },{passive:true});
 })();
