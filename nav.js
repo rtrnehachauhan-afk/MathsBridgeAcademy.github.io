@@ -10,7 +10,7 @@
     icse_10:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,23,24,25]
   };
   // Non-chapter pages that follow the chapters, in dashboard order.
-  var EXTRAS={cbse_10:['tests'],icse_10:['tests','practice']};
+  var EXTRAS={cbse_10:['tests','practice'],icse_10:['tests','practice']};
   var SHORT={tests:'Tests',practice:'Practice'};
 
   var m=location.pathname.match(/(\w+?_\d+)_(ch\d+|tests|practice)\.html$/);
