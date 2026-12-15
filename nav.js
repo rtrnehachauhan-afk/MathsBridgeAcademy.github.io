@@ -1,5 +1,7 @@
-// Shared chapter navigation: Prev / Dashboard / Next, fixed at the bottom of every chapter page.
+// Shared navigation for every chapter, test and practice page:
+// Prev / Dashboard / chapter list / Next bar, plus a back-to-top button.
 // When you add or remove a chapter file, update CHAPTERS below.
+// Chapter names are read from dashboard.html, so they never need typing here.
 (function(){
   var CHAPTERS={
     cbse_9:[1,2,3,4,5,6,7,9,10,13,14,15],
@@ -7,31 +9,124 @@
     icse_9:[1,2,3,4,5,6,8,9,11,12,16,17,18,21],
     icse_10:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,23,24,25]
   };
-  var m=location.pathname.match(/(\w+?_\d+)_ch(\d+)\.html$/);
+  // Non-chapter pages that follow the chapters, in dashboard order.
+  var EXTRAS={cbse_10:['tests'],icse_10:['tests','practice']};
+  var SHORT={tests:'Tests',practice:'Practice'};
+
+  var m=location.pathname.match(/(\w+?_\d+)_(ch\d+|tests|practice)\.html$/);
   if(!m) return;
-  var key=m[1], n=+m[2], list=CHAPTERS[key]||[], i=list.indexOf(n);
-  var prev=i>0?key+'_ch'+list[i-1]+'.html':null;
-  var next=i>=0&&i<list.length-1?key+'_ch'+list[i+1]+'.html':null;
+  var key=m[1];
+  var pages=(CHAPTERS[key]||[]).map(function(n){return 'ch'+n;}).concat(EXTRAS[key]||[]);
+  var i=pages.indexOf(m[2]);
+  function file(p){return key+'_'+p+'.html';}
+  function shortName(p){return SHORT[p]||'Ch '+p.slice(2);}
+  var prev=i>0?pages[i-1]:null, next=i>=0&&i<pages.length-1?pages[i+1]:null;
 
   var css=document.createElement('style');
-  css.textContent=
-    '.mba-nav{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:9999;display:flex;gap:6px;'+
-    'background:#2D5A3D;padding:6px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-family:"Segoe UI",system-ui,sans-serif}'+
-    '.mba-nav a{font-size:13px;font-weight:700;color:#fff;text-decoration:none;padding:8px 14px;border-radius:9px;'+
-    'border:2px solid rgba(255,255,255,.3);white-space:nowrap}'+
-    '.mba-nav a:hover{border-color:#fff}'+
-    '.mba-nav a.home{background:#C9A84C;border-color:#C9A84C;color:#1A3D28}'+
-    '.mba-nav a.off{opacity:.35;pointer-events:none}'+
-    '@media print{.mba-nav{display:none}}'+
-    'body{padding-bottom:70px}';
+  css.textContent=[
+    '.mba-nav{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:4px;',
+    'max-width:calc(100vw - 20px);background:rgba(255,253,248,.96);border:1px solid #E2D9C6;padding:5px;border-radius:14px;',
+    'box-shadow:0 4px 16px rgba(34,32,27,.10);font-family:"Segoe UI",system-ui,sans-serif;transition:transform .25s ease,opacity .25s ease}',
+    '.mba-nav.mba-hide{transform:translate(-50%,calc(100% + 20px));opacity:0}',
+    '.mba-nav a,.mba-nav button{font:500 13px/1 "Segoe UI",system-ui,sans-serif;color:#2D5A3D;text-decoration:none;background:none;',
+    'border:0;padding:9px 12px;border-radius:9px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:4px;min-width:0}',
+    '.mba-nav a:hover,.mba-nav button:hover{background:#F5F0E8}',
+    '.mba-nav .mba-t{overflow:hidden;text-overflow:ellipsis;max-width:170px;color:#6E6A5E}',
+    '.mba-nav .mba-home{background:#FFF8E6;border:1px solid #EADBB0;color:#1A3D28}',
+    '.mba-nav .mba-home:hover{background:#FCF0D2}',
+    '.mba-nav .mba-list{padding:9px 8px;color:#8A7A4A}',
+    '.mba-nav .mba-off{opacity:.35;pointer-events:none}',
+    '.mba-menu{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);width:min(320px,calc(100vw - 24px));',
+    'max-height:min(60vh,420px);overflow:auto;background:#FFFDF8;border:1px solid #E2D9C6;border-radius:12px;padding:6px;',
+    'box-shadow:0 8px 24px rgba(34,32,27,.14)}',
+    '.mba-menu[hidden]{display:none}',
+    '.mba-menu a{display:flex;gap:8px;padding:9px 10px;border-radius:8px;white-space:normal;line-height:1.3}',
+    '.mba-menu a b{font-weight:600;color:#1A3D28;flex:0 0 auto}',
+    '.mba-menu a span{color:#6E6A5E}',
+    '.mba-menu a.mba-cur{background:#F5F0E8;box-shadow:inset 3px 0 0 #C9A84C}',
+    '.mba-top{position:fixed;right:14px;bottom:72px;z-index:90;width:40px;height:40px;border-radius:50%;background:rgba(255,253,248,.96);',
+    'border:1px solid #E2D9C6;color:#2D5A3D;font:500 18px/1 "Segoe UI",system-ui,sans-serif;cursor:pointer;',
+    'box-shadow:0 4px 14px rgba(34,32,27,.10);opacity:0;pointer-events:none;transition:opacity .25s ease}',
+    '.mba-top.mba-show{opacity:1;pointer-events:auto}',
+    '.mba-top:hover{background:#F5F0E8}',
+    '@media (max-width:600px){.mba-nav .mba-t{display:none}}',
+    '@media (prefers-reduced-motion:reduce){.mba-nav,.mba-top{transition:none}}',
+    '@media print{.mba-nav,.mba-top{display:none!important}}',
+    'body{padding-bottom:72px}'
+  ].join('');
   document.head.appendChild(css);
 
+  function link(p,dir){
+    if(!p) return '<a href="#" class="mba-off" aria-disabled="true">'+(dir<0?'&larr; Prev':'Next &rarr;')+'</a>';
+    var n='<span class="mba-n">'+shortName(p)+'</span><span class="mba-t" data-p="'+p+'"></span>';
+    return '<a href="'+file(p)+'" data-p="'+p+'">'+(dir<0?'&larr; '+n:n+' &rarr;')+'</a>';
+  }
   var nav=document.createElement('nav');
   nav.className='mba-nav';
   nav.setAttribute('aria-label','Chapter navigation');
-  nav.innerHTML=
-    '<a href="'+(prev||'#')+'" class="'+(prev?'':'off')+'">&larr; Prev</a>'+
-    '<a href="dashboard.html" class="home">Dashboard</a>'+
-    '<a href="'+(next||'#')+'" class="'+(next?'':'off')+'">Next &rarr;</a>';
+  nav.innerHTML=link(prev,-1)+
+    '<a href="dashboard.html" class="mba-home">Dashboard</a>'+
+    '<button type="button" class="mba-list" aria-haspopup="true" aria-expanded="false" title="All chapters">&#9662;</button>'+
+    link(next,1)+
+    '<div class="mba-menu" role="menu" hidden></div>';
   document.body.appendChild(nav);
+
+  // 3. Chapter list
+  var menu=nav.querySelector('.mba-menu'), btn=nav.querySelector('.mba-list');
+  function buildMenu(names){
+    menu.innerHTML=pages.map(function(p,j){
+      var nm=names&&names[file(p)];
+      return '<a role="menuitem" href="'+file(p)+'"'+(j===i?' class="mba-cur" aria-current="page"':'')+'><b>'+shortName(p)+'</b>'+
+        (nm?'<span>'+nm.replace(/</g,'&lt;')+'</span>':'')+'</a>';
+    }).join('');
+  }
+  buildMenu(null);
+  function setMenu(open){
+    menu.hidden=!open; btn.setAttribute('aria-expanded',open);
+    if(open){ var c=menu.querySelector('.mba-cur'); if(c) c.scrollIntoView({block:'nearest'}); }
+  }
+  btn.addEventListener('click',function(e){e.stopPropagation();setMenu(menu.hidden);});
+  document.addEventListener('click',function(e){if(!nav.contains(e.target))setMenu(false);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')setMenu(false);});
+
+  // 1. Chapter names on Prev / Next (and in the list), from dashboard.html
+  function applyNames(names){
+    nav.querySelectorAll('.mba-t').forEach(function(el){
+      var nm=names[file(el.getAttribute('data-p'))]; if(nm){el.textContent=' '+nm;el.parentNode.title=nm;}
+    });
+    buildMenu(names);
+  }
+  try{
+    var cached=sessionStorage.getItem('mba_names');
+    if(cached) applyNames(JSON.parse(cached));
+    else fetch('dashboard.html').then(function(r){return r.text();}).then(function(t){
+      var names={}, re=/name:"([^"]+)"[^}]*?file:"([^"]+)"/g, r;
+      while((r=re.exec(t))) names[r[2]]=r[1].trim();
+      try{sessionStorage.setItem('mba_names',JSON.stringify(names));}catch(e){}
+      applyNames(names);
+    }).catch(function(){});
+  }catch(e){}
+
+  // 2. Back to top (pages that already have their own keep it, lifted above the bar)
+  var own=document.getElementById('jumptop');
+  var top=null;
+  if(own){ own.style.bottom='72px'; }
+  else{
+    top=document.createElement('button');
+    top.type='button'; top.className='mba-top'; top.title='Back to top'; top.setAttribute('aria-label','Back to top');
+    top.innerHTML='&uarr;';
+    top.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+    document.body.appendChild(top);
+  }
+
+  // 4. Hide the bar while scrolling down, show it when scrolling up or near the top/bottom
+  var lastY=window.scrollY;
+  window.addEventListener('scroll',function(){
+    var y=window.scrollY, nearEnd=y+window.innerHeight>=document.documentElement.scrollHeight-80;
+    var hide=y>lastY+4&&y>200&&!nearEnd&&menu.hidden;
+    if(hide) nav.classList.add('mba-hide');
+    else if(y<lastY-4||y<=200||nearEnd) nav.classList.remove('mba-hide');
+    if(top) top.classList.toggle('mba-show',y>600);
+    lastY=y;
+  },{passive:true});
 })();
