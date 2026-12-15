@@ -92,7 +92,7 @@
   // 1. Chapter names on Prev / Next (and in the list), from dashboard.html
   function applyNames(names){
     nav.querySelectorAll('.mba-t').forEach(function(el){
-      var nm=names[file(el.getAttribute('data-p'))]; if(nm){el.textContent=' '+nm;el.parentNode.title=nm;}
+      var p=el.getAttribute('data-p'), nm=names[file(p)]; if(nm&&!SHORT[p]){el.textContent=' '+nm;el.parentNode.title=nm;}
     });
     buildMenu(names);
   }
