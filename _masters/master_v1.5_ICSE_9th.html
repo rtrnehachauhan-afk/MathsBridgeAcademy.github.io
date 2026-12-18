@@ -378,9 +378,21 @@ code,.mono{font-family:var(--font-mono)}
 /* Reserved for a future Competency/Case-Based category (not part of the
    locked CBSE Class 9 category list yet — see Part 3 §5) so the design
    token exists ahead of that category being added. */
-.qcard[data-tab="competency"]::before{
+.qcard[data-tab="competency"]::before,
+.qcard[data-tab="case"]::before{
   background:linear-gradient(180deg,var(--navy),var(--navy-2));
 }
+
+/* Case-based: one passage card, its sub-questions stacked beneath it. */
+.case-card{margin:0 0 var(--sp-6)}
+.case-stem{background:var(--card-bg);border:1px solid var(--card-border);border-left:4px solid var(--navy);
+  border-radius:var(--radius-md);padding:var(--sp-4) var(--sp-5);margin-bottom:var(--sp-3);box-shadow:var(--shadow-card)}
+.case-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);margin-bottom:var(--sp-2)}
+.case-title{font-family:var(--font-mono);font-weight:700;color:var(--navy);font-size:14px;letter-spacing:.02em}
+.case-text{line-height:1.65}
+.case-fig{margin-top:var(--sp-3);text-align:center}
+.case-card .case-part{margin-left:var(--sp-4)}
+@media (max-width:600px){.case-card .case-part{margin-left:0}}
 
 .qcard-head{
   display:flex;align-items:flex-start;justify-content:space-between;
@@ -1181,6 +1193,13 @@ const chapterData = window.CHAPTER_DATA || {
     // { qno:"1", difficulty:"Medium", assertion:"", reason:"",
     //   correct:"A"|"B"|"C"|"D", explanation:"" }
   ],
+  caseBased: [
+    // { qno:"1", title:"", stem:"passage shown once", svg:"",
+    //   parts: [
+    //     // MCQ part:   { difficulty:"Easy", question:"", options:{A:"",B:"",C:"",D:""}, correct:"A", solution:"" }
+    //     // other part: same question shape as exerciseWise (given/working/answer or sections)
+    //   ] }
+  ],
   formulaSummary: {
     // Optional. Only populate if the chapter needs a quick-reference
     // formula sheet distinct from the Concept/Formula tab. Plain text
@@ -1212,7 +1231,8 @@ const LOCKED_TABS = [
   { key:"exercise", label:"Exercise-wise" },
   { key:"extra",    label:"Extra Practice" },
   { key:"mcq",      label:"MCQs" },
-  { key:"ar",       label:"Assertion\u2013Reason" }
+  { key:"ar",       label:"Assertion\u2013Reason" },
+  { key:"case",     label:"Case-based" }
 ];
 const ALLOWED_DIFFICULTIES = ["Easy","Medium","Hard"];
 const AR_STANDARD_OPTIONS = {
@@ -1303,6 +1323,20 @@ function runStructuralQA(){
     if (!q.assertion) qaFail(`Assertion\u2013Reason Q${q.qno}: missing assertion text.`);
     if (!q.reason) qaFail(`Assertion\u2013Reason Q${q.qno}: missing reason text.`);
     if (!q.correct || ["A","B","C","D"].indexOf(q.correct) === -1) qaFail(`Assertion\u2013Reason Q${q.qno}: invalid or missing correct-answer key.`);
+  });
+
+  (chapterData.caseBased||[]).forEach(c=>{
+    checkId("Case", c.qno);
+    if (!c.stem) qaFail(`Case-based ${c.qno}: missing passage (stem).`);
+    if (!(c.parts||[]).length) qaFail(`Case-based ${c.qno}: no sub-questions.`);
+    (c.parts||[]).forEach((pt,i)=>{
+      checkDiff("Case-based", pt.difficulty, c.qno+"."+(i+1));
+      if (pt.options){
+        const miss = ["A","B","C","D"].filter(k=>!(k in pt.options));
+        if (miss.length) qaFail(`Case-based ${c.qno}(${i+1}): missing option(s) ${miss.join(", ")}.`);
+        if (["A","B","C","D"].indexOf(pt.correct) === -1) qaFail(`Case-based ${c.qno}(${i+1}): invalid or missing correct-answer key.`);
+      }
+    });
   });
 
   // board-level checks
@@ -1716,6 +1750,7 @@ let activeDoneFilter = "all"; // all | done | undone | doubt
 function renumberCards(){
   let n = 0;
   document.querySelectorAll("#questionContainer .qcard").forEach(card=>{
+    if (card.classList.contains("case-part")) return;
     const el = card.querySelector(".qno");
     if (!el || !el.firstChild || el.firstChild.nodeType !== 3) return;
     el.firstChild.nodeValue = "Q" + (++n) + (el.firstChild.nodeValue.endsWith(" ") ? " " : "");
@@ -1730,6 +1765,9 @@ function applyDifficultyFilter(){
     const statusOk = activeDoneFilter === "all" || (activeDoneFilter === "doubt" ? dbt : (activeDoneFilter === "done") === d);
     const show = (activeDifficultyFilter === "all" || card.dataset.difficulty === activeDifficultyFilter) && statusOk;
     card.style.display = show ? "" : "none";
+  });
+  document.querySelectorAll("#questionContainer .case-card").forEach(cc=>{
+    cc.style.display = [...cc.querySelectorAll(".qcard")].some(c=>c.style.display !== "none") ? "" : "none";
   });
   /* Empty-filter note: say so instead of leaving a blank panel. */
   const box = document.getElementById("questionContainer");
@@ -2091,7 +2129,10 @@ function renderExtraTab(){
 function renderMcqTab(){
   const list = chapterData.mcqs || [];
   if (!list.length) return `<p class="micro-hint">No MCQs added yet.</p>`;
-  return list.map(q=>{
+  return list.map(q=>renderMcqCard(q, "mcq", "MCQs", "MCQs")).join("");
+}
+function renderMcqCard(q, tabKey, sectionLabel, reportTab, qnoKey, qnoLabel, extraClass, searchExtra){
+    qnoKey = qnoKey || q.qno;
     const uid = nextUid();
     const keys = ["A","B","C","D"];
     const opts = keys.map(k=>`
@@ -2103,23 +2144,22 @@ function renderMcqTab(){
       <div class="answer-box"><div class="block-label">Correct Answer</div>Option ${esc(q.correct)}</div>
       ${q.solution ? `<div class="working-box"><div class="block-label">Solution</div><div class="math-scroll">${expandArcMarkers(q.solution)}</div></div>` : ""}`;
     const optsText = keys.map(k=> (q.options && q.options[k]) || "").join(" ");
-    pushSearchIndex("mcq", q.qno, "MCQs", uid, [q.question, optsText, q.solution].join(" "));
+    pushSearchIndex(tabKey, qnoKey, sectionLabel, uid, [searchExtra||"", q.question, optsText, q.solution].join(" "));
     return `
-    <div class="qcard${isDone('mcq',q.qno)?' qcard-done':''}" data-tab="mcq" data-qno="${esc(q.qno)}" data-difficulty="${esc(q.difficulty||'')}" id="${uid}">
+    <div class="qcard${extraClass?' '+extraClass:''}${isDone(tabKey,qnoKey)?' qcard-done':''}" data-tab="${esc(tabKey)}" data-qno="${esc(qnoKey)}" data-difficulty="${esc(q.difficulty||'')}" id="${uid}">
       <div class="qcard-head">
-        <span class="qno">Q${esc(q.qno)}</span>
-        <span class="badge-row">${diffBadge(q.difficulty)}${renderDoneToggle("mcq", q.qno)}</span>
+        <span class="qno">${qnoLabel ? esc(qnoLabel) : "Q"+esc(q.qno)}</span>
+        <span class="badge-row">${diffBadge(q.difficulty)}${renderDoneToggle(tabKey, qnoKey)}</span>
       </div>
       <div class="qtext">${expandArcMarkers(q.question)}</div>
       ${renderFigureMcq(q.svg)}
       <div class="mcq-options" data-correct="${esc(q.correct)}">${opts}</div>
       <div class="solution-toggle-row">
         <button class="btn sol-toggle" data-target="${uid}-sol" aria-expanded="false">Show Solution</button>
-        <button class="btn btn-report" data-report-tab="MCQs" data-report-qno="${esc(q.qno)}">Report Error</button>
+        <button class="btn btn-report" data-report-tab="${esc(reportTab)}" data-report-qno="${esc(qnoKey)}">Report Error</button>
       </div>
       <div class="solution-panel" id="${uid}-sol">${solutionInner}</div>
     </div>`;
-  }).join("");
 }
 
 function renderArTab(){
@@ -2157,18 +2197,49 @@ function renderArTab(){
   }).join("");
 }
 
+/* ---- Case-based: passage once, then its sub-questions (i), (ii), ...
+   Each sub-question is a normal card (data-tab="case") so Done/Doubt,
+   the difficulty filter, search and Report work per sub-question. ---- */
+const ROMAN = ["i","ii","iii","iv","v","vi","vii","viii","ix","x","xi","xii"];
+function renderCaseTab(){
+  const list = chapterData.caseBased || [];
+  if (!list.length) return `<p class="micro-hint">No case-based questions added yet.</p>`;
+  return list.map((c,ci)=>{
+    const parts = (c.parts||[]).map((pt,i)=>{
+      const key = c.qno + "." + (i+1);
+      const label = "(" + (ROMAN[i]||String(i+1)) + ")";
+      const sec = "Case " + c.qno;
+      if (pt.options) return renderMcqCard(pt, "case", sec, "Case-based", key, label, "case-part", c.stem);
+      return renderQuestionCard(Object.assign({}, pt, {qno:key}), "case", sec).replace('class="qcard', 'class="qcard case-part').replace(/<span class="qno">[^<]*/, `<span class="qno">${label}`);
+    }).join("");
+    return `
+    <div class="case-card">
+      <div class="case-stem">
+        <div class="case-head"><span class="case-title">${esc(c.title || ("Case Study " + (ci+1)))}</span></div>
+        <div class="case-text">${expandArcMarkers(c.stem)}</div>
+        ${c.svg ? `<div class="case-fig">${c.svg}</div>` : ""}
+      </div>
+      ${parts}
+    </div>`;
+  }).join("");
+}
+
 const TAB_RENDERERS = {
   concept: renderConceptTab,
   extra: renderExtraTab,
   mcq: renderMcqTab,
-  ar: renderArTab
+  ar: renderArTab,
+  case: renderCaseTab
 };
 
 /* ---------------------------------------------------------------
    8. STATISTICS (auto-counted, never typed manually)
    --------------------------------------------------------------- */
+function countCaseParts(){
+  let n=0; (chapterData.caseBased||[]).forEach(c=>{ n+=(c.parts||[]).length; }); return n;
+}
 function countQuestions(){
-  let n = 0;
+  let n = countCaseParts();
   (chapterData.exerciseWise||[]).forEach(sec=>{ n += (sec.questions||[]).length; });
   n += (chapterData.extraPractice||[]).length;
   return n;
@@ -2257,13 +2328,14 @@ function renderIntro(){
 /* ---------------------------------------------------------------
    10. TABS — build + switch (hide only if genuinely empty)
    --------------------------------------------------------------- */
-const tabCounts = { concept:0, exercise:0, extra:0, mcq:0, ar:0 };
+const tabCounts = { concept:0, exercise:0, extra:0, mcq:0, ar:0, case:0 };
 function computeTabCounts(){
   tabCounts.concept = (chapterData.concepts||[]).length;
   tabCounts.exercise = countExerciseQuestions();
   tabCounts.extra = (chapterData.extraPractice||[]).length;
   tabCounts.mcq = (chapterData.mcqs||[]).length;
   tabCounts.ar = (chapterData.assertionReason||[]).length;
+  tabCounts.case = (chapterData.caseBased||[]).length;
 }
 function countExerciseQuestions(){
   let n=0; (chapterData.exerciseWise||[]).forEach(s=>{ n+=(s.questions||[]).length; }); return n;
@@ -2539,7 +2611,7 @@ function goToSearchResult(tab, uid, sectionLabel){
    11d. PROGRESS DISPLAY ("Done" checkboxes, saved on this device)
    --------------------------------------------------------------- */
 function totalTrackableQuestions(){
-  return tabCounts.exercise + tabCounts.extra + tabCounts.mcq + tabCounts.ar;
+  return tabCounts.exercise + tabCounts.extra + tabCounts.mcq + tabCounts.ar + countCaseParts();
 }
 function updateProgressDisplay(){
   const row = document.getElementById("progressRow");
