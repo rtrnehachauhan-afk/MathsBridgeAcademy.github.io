@@ -387,6 +387,16 @@ code,.mono{font-family:var(--font-mono)}
 .twocol-wrap{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4);margin:var(--sp-3) 0}
 .twocol-wrap>div{min-width:0}
 @media (max-width:640px){.twocol-wrap{grid-template-columns:1fr}}
+/* type:"table" working lines: chapter-authored tables (frequency/tally). */
+.utbl-wrap{margin:10px 0 14px}
+.utbl-step{font-family:var(--font-heading);font-weight:700;font-size:15px;color:var(--primary-green);margin-bottom:6px}
+.utbl{border-collapse:collapse;width:100%;font-family:var(--font-mono);font-size:13px}
+.utbl th{background:#FFF3D9;border:1px solid var(--gold);padding:8px 12px;text-align:left;font-weight:700;color:#5A5240}
+.utbl td{border:1px solid var(--card-border);padding:8px 12px;background:var(--card-bg);text-align:left}
+.tally-svg{vertical-align:middle;display:inline-block}
+.utbl th,.utbl td{word-break:normal;overflow-wrap:normal}
+.case-card .case-solution{margin:0 0 0 var(--sp-4)}
+@media (max-width:600px){.case-card .case-solution{margin-left:0}}
 /* Think and Reflect prompt inside a concept card (dashed gold aside). */
 .think-reflect{margin-top:var(--sp-2);background:var(--card-bg-alt);border:1.5px dashed var(--gold);border-radius:var(--radius-sm);padding:var(--sp-3)}
 .think-reflect + .think-reflect{margin-top:var(--sp-2)}
@@ -3839,9 +3849,11 @@ const chapterData = window.CHAPTER_DATA || {
   caseBased: [
     // { qno:"1", title:"", stem:"passage shown once", svg:"",
     //   parts: [
-    //     // MCQ part:   { difficulty:"Easy", question:"", options:{A:"",B:"",C:"",D:""}, correct:"A", solution:"" }
+    //     // MCQ part:   { label:"a" (optional, default i, ii, ...), difficulty:"Easy", question:"", options:{A:"",B:"",C:"",D:""}, correct:"A", solution:"" }
     //     // other part: same question shape as exerciseWise (given/working/answer or sections)
-    //   ] }
+    //   ],
+    //   solution: { formula:"", working:[...], answer:"" }  // optional, one shared worked solution
+    // }
   ],
   formulaSummary: {
     // Optional. Only populate if the chapter needs a quick-reference
@@ -4485,6 +4497,10 @@ function renderWorkingBox(working){
     if (typeof line === "object" && line.type === "grouped"){
       return renderGroupedReason(line);
     }
+    if (typeof line === "object" && line.type === "table"){
+      // Chapter's own table markup (e.g. tally/frequency tables), inserted as authored.
+      return `<div class="working-line math-scroll">${line.html||""}</div>`;
+    }
     const text = typeof line === "object" ? line.text : line;
     return `<div class="working-line math-scroll">${expandArcMarkers(text)}</div>`;
   }).join("");
@@ -4502,6 +4518,11 @@ function renderAnswerBox(answer){
     ? `<ul class="answer-list">${answer.map(a=>`<li class="math-scroll">${expandArcMarkers(a)}</li>`).join("")}</ul>`
     : `<div class="math-scroll">${expandArcMarkers(answer)}</div>`;
   return `<div class="answer-box"><div class="block-label">Answer</div>${body}</div>`;
+}
+/* Optional given/formula/working/answer on MCQ, A-R and case cards;
+   absent fields render nothing. */
+function renderStructuredSolution(q){
+  return renderGivenBox(q.given) + renderFormulaBox(q.formula) + renderWorkingBox(q.working) + renderAnswerBox(q.answer);
 }
 function renderFigure(svg){
   if (!svg) return "";
@@ -4805,7 +4826,8 @@ function renderMcqCard(q, tabKey, sectionLabel, reportTab, qnoKey, qnoLabel, ext
       </div>`).join("");
     const solutionInner = `
       <div class="answer-box"><div class="block-label">Correct Answer</div>Option ${esc(q.correct)}</div>
-      ${q.solution ? `<div class="working-box"><div class="block-label">Solution</div><div class="math-scroll">${expandArcMarkers(q.solution)}</div></div>` : ""}`;
+      ${q.solution ? `<div class="working-box"><div class="block-label">Solution</div><div class="math-scroll">${expandArcMarkers(q.solution)}</div></div>` : ""}
+      ${renderStructuredSolution(q)}`;
     const optsText = keys.map(k=> (q.options && q.options[k]) || "").join(" ");
     pushSearchIndex(tabKey, qnoKey, sectionLabel, uid, [searchExtra||"", q.question, optsText, q.solution].join(" "));
     return `
@@ -4838,7 +4860,8 @@ function renderArTab(){
       </div>`).join("");
     const solutionInner = `
       <div class="answer-box"><div class="block-label">Correct Answer</div>Option ${esc(q.correct)}</div>
-      ${q.explanation ? `<div class="working-box"><div class="block-label">Explanation</div><div class="math-scroll">${expandArcMarkers(q.explanation)}</div></div>` : ""}`;
+      ${q.explanation ? `<div class="working-box"><div class="block-label">Explanation</div><div class="math-scroll">${expandArcMarkers(q.explanation)}</div></div>` : ""}
+      ${renderStructuredSolution(q)}`;
     pushSearchIndex("ar", q.qno, "Assertion\u2013Reason", uid, [q.assertion, q.reason, q.explanation].join(" "));
     return `
     <div class="qcard${isDone('ar',q.qno)?' qcard-done':''}" data-tab="ar" data-qno="${esc(q.qno)}" data-difficulty="${esc(q.difficulty||'')}" id="${uid}">
@@ -4870,7 +4893,7 @@ function renderCaseTab(){
   return list.map((c,ci)=>{
     const parts = (c.parts||[]).map((pt,i)=>{
       const key = c.qno + "." + (i+1);
-      const label = "(" + (ROMAN[i]||String(i+1)) + ")";
+      const label = "(" + (pt.label || ROMAN[i] || String(i+1)) + ")";
       const sec = "Case " + c.qno;
       if (pt.options) return renderMcqCard(pt, "case", sec, "Case-based", key, label, "case-part", c.stem);
       return renderQuestionCard(Object.assign({}, pt, {qno:key}), "case", sec).replace('class="qcard', 'class="qcard case-part').replace(/<span class="qno">[^<]*/, `<span class="qno">${label}`);
@@ -4883,8 +4906,20 @@ function renderCaseTab(){
         ${c.svg ? `<div class="case-fig">${c.svg}</div>` : ""}
       </div>
       ${parts}
+      ${c.solution ? renderCaseSolution(c) : ""}
     </div>`;
   }).join("");
+}
+function renderCaseSolution(c){
+  const uid = nextUid();
+  pushSearchIndex("case", c.qno+".sol", "Case " + c.qno, uid, JSON.stringify(c.solution));
+  return `
+    <div class="case-solution" id="${uid}">
+      <div class="solution-toggle-row">
+        <button class="btn sol-toggle" data-target="${uid}-sol" aria-expanded="false">Show Full Solution</button>
+      </div>
+      <div class="solution-panel" id="${uid}-sol">${renderStructuredSolution(c.solution)}</div>
+    </div>`;
 }
 
 const TAB_RENDERERS = {
