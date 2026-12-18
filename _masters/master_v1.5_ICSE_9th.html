@@ -383,6 +383,16 @@ code,.mono{font-family:var(--font-mono)}
   background:linear-gradient(180deg,var(--navy),var(--navy-2));
 }
 
+/* type:"twocol" section: two columns of working, one column under 640px. */
+.twocol-wrap{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4);margin:var(--sp-3) 0}
+.twocol-wrap>div{min-width:0}
+@media (max-width:640px){.twocol-wrap{grid-template-columns:1fr}}
+/* Think and Reflect prompt inside a concept card (dashed gold aside). */
+.think-reflect{margin-top:var(--sp-2);background:var(--card-bg-alt);border:1.5px dashed var(--gold);border-radius:var(--radius-sm);padding:var(--sp-3)}
+.think-reflect + .think-reflect{margin-top:var(--sp-2)}
+.think-reflect .block-label{color:var(--secondary-green)}
+.think-reflect-body{margin-top:4px}
+.badge-source{background:var(--formula-bg);color:var(--gold);border:1px solid var(--gold)}
 /* Case-based: one passage card, its sub-questions stacked beneath it. */
 .case-card{margin:0 0 var(--sp-6)}
 .case-stem{background:var(--card-bg);border:1px solid var(--card-border);border-left:4px solid var(--navy);
@@ -1978,6 +1988,14 @@ function renderSection(sec){
       : "answer-box";
     return `<div class="${boxClass}">${label}<div class="math-scroll">${expandArcMarkers(sec.text)}</div></div>`;
   }
+  if (sec.type === "figure"){
+    // Inline graph/diagram at this point in the section stream.
+    return renderFigure(sec.svg);
+  }
+  if (sec.type === "twocol"){
+    // Side-by-side working: left/right are normal sections arrays.
+    return `<div class="twocol-wrap"><div>${renderSections(sec.left||[])}</div><div>${renderSections(sec.right||[])}</div></div>`;
+  }
   if (sec.type === "subparts"){
     /* Engine Update (Part 6b): one parent card, one nested sub-card per
        lettered/numbered part, each with its own figure + own working —
@@ -2065,13 +2083,25 @@ function renderConceptTab(){
   if (!list.length) return `<p class="micro-hint">No concepts added yet.</p>`;
   return list.map(c=>{
     const uid = nextUid();
-    pushSearchIndex("concept", c.id||"", "Concept / Formula", uid, [c.title,c.body,c.formula].join(" "));
+    /* Optional c.worked {given,working,answer} and c.thinkReflect [{prompt,svg}]:
+       a worked example and "Think and Reflect" prompts inside the concept
+       card. A concept with neither renders exactly as before. */
+    const trList = c.thinkReflect || [];
+    pushSearchIndex("concept", c.id||"", "Concept / Formula", uid, [c.title,c.body,c.formula].concat(trList.map(t=>t.prompt||"")).join(" "));
+    const workedHtml = c.worked ? renderGivenBox(c.worked.given) + renderWorkingBox(c.worked.working) + renderAnswerBox(c.worked.answer) : "";
     return `
     <div class="concept-card" id="${uid}">
       <div class="concept-title">${esc(c.title)}</div>
       ${c.svg ? `<div class="concept-fig">${c.svg}</div>` : ""}
       ${c.body ? `<div class="concept-body">${expandArcMarkers(c.body)}</div>` : ""}
       ${c.formula ? `<div class="concept-formula math-scroll">${expandArcMarkers(c.formula)}</div>` : ""}
+      ${workedHtml}
+      ${trList.map(t=>`
+      <div class="think-reflect math-scroll">
+        <div class="block-label">Think and Reflect</div>
+        <div class="think-reflect-body">${expandArcMarkers(t.prompt||"")}</div>
+        ${t.svg ? `<div class="concept-fig">${t.svg}</div>` : ""}
+      </div>`).join("")}
     </div>`;
   }).join("");
 }
@@ -2149,7 +2179,7 @@ function renderMcqCard(q, tabKey, sectionLabel, reportTab, qnoKey, qnoLabel, ext
     <div class="qcard${extraClass?' '+extraClass:''}${isDone(tabKey,qnoKey)?' qcard-done':''}" data-tab="${esc(tabKey)}" data-qno="${esc(qnoKey)}" data-difficulty="${esc(q.difficulty||'')}" id="${uid}">
       <div class="qcard-head">
         <span class="qno">${qnoLabel ? esc(qnoLabel) : "Q"+esc(q.qno)}</span>
-        <span class="badge-row">${diffBadge(q.difficulty)}${renderDoneToggle(tabKey, qnoKey)}</span>
+        <span class="badge-row">${diffBadge(q.difficulty)}${q.source ? `<span class="badge badge-source">${esc(q.source)}</span>` : ""}${renderDoneToggle(tabKey, qnoKey)}</span>
       </div>
       <div class="qtext">${expandArcMarkers(q.question)}</div>
       ${renderFigureMcq(q.svg)}
