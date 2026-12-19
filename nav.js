@@ -1,6 +1,7 @@
 // Shared navigation for every chapter, test and practice page:
 // Prev / Dashboard / chapter list / Next bar, plus a back-to-top button.
-// When you add or remove a chapter file, update CHAPTERS below.
+// The chapter list is read from dashboard.html (only files that exist), so new chapters join
+// Prev / Next on their own. CHAPTERS below is only a fallback shown until that loads.
 // Chapter names are read from dashboard.html, so they never need typing here.
 (function(){
   var CHAPTERS={
@@ -17,10 +18,11 @@
   if(!m) return;
   var key=m[1];
   var pages=(CHAPTERS[key]||[]).map(function(n){return 'ch'+n;}).concat(EXTRAS[key]||[]);
-  var i=pages.indexOf(m[2]);
+  var i, prev, next;
+  function locate(){ i=pages.indexOf(m[2]); prev=i>0?pages[i-1]:null; next=i>=0&&i<pages.length-1?pages[i+1]:null; }
+  locate();
   function file(p){return key+'_'+p+'.html';}
   function shortName(p){return SHORT[p]||'Ch '+p.slice(2);}
-  var prev=i>0?pages[i-1]:null, next=i>=0&&i<pages.length-1?pages[i+1]:null;
 
   var css=document.createElement('style');
   css.textContent=[
@@ -94,20 +96,45 @@
   document.addEventListener('keydown',function(e){if(e.key==='Escape')setMenu(false);});
 
   // 1. Chapter names on Prev / Next (and in the list), from dashboard.html
+  var lastNames=null;
   function applyNames(names){
+    lastNames=names;
     nav.querySelectorAll('.mba-t').forEach(function(el){
       var p=el.getAttribute('data-p'), nm=names[file(p)]; if(nm&&!SHORT[p]){el.textContent=' '+nm;el.parentNode.title=nm;}
     });
     buildMenu(names);
   }
+  // Page list from the dashboard: this grade's entries, in dashboard order, keeping files that exist
+  function setPages(list){
+    if(list.join()===pages.join()) return;
+    pages=list; locate();
+    nav.children[0].outerHTML=link(prev,-1);
+    nav.children[3].outerHTML=link(next,1);
+    if(lastNames) applyNames(lastNames); else buildMenu(null);
+  }
+  function discover(names){
+    var ck='mba_pages_'+key, cand=Object.keys(names).filter(function(f){
+      return f.indexOf(key+'_')===0&&/_(ch\d+|tests|practice)\.html$/.test(f);
+    }).map(function(f){return f.slice(key.length+1,-5);});
+    if(cand.indexOf(m[2])<0) return;
+    var c=null; try{c=sessionStorage.getItem(ck);}catch(e){}
+    if(c){ setPages(JSON.parse(c)); return; }
+    Promise.all(cand.map(function(p){
+      return p===m[2]?true:fetch(file(p),{method:'HEAD'}).then(function(r){return r.ok;}).catch(function(){return false;});
+    })).then(function(ok){
+      var list=cand.filter(function(p,j){return ok[j];});
+      try{sessionStorage.setItem(ck,JSON.stringify(list));}catch(e){}
+      setPages(list);
+    });
+  }
   try{
     var cached=sessionStorage.getItem('mba_names');
-    if(cached) applyNames(JSON.parse(cached));
+    if(cached){ applyNames(JSON.parse(cached)); discover(JSON.parse(cached)); }
     else fetch('dashboard.html').then(function(r){return r.text();}).then(function(t){
       var names={}, re=/name:"([^"]+)"[^}]*?file:"([^"]+)"/g, r;
       while((r=re.exec(t))) names[r[2]]=r[1].trim();
       try{sessionStorage.setItem('mba_names',JSON.stringify(names));}catch(e){}
-      applyNames(names);
+      applyNames(names); discover(names);
     }).catch(function(){});
   }catch(e){}
 
