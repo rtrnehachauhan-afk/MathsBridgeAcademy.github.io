@@ -52,6 +52,8 @@
     '@media (max-width:600px){.mba-nav .mba-t{display:none}}',
     '@media (prefers-reduced-motion:reduce){.mba-nav,.mba-top{transition:none}}',
     '@media print{.mba-nav,.mba-top{display:none!important}}',
+    /* iOS auto-zooms into inputs under 16px and the page stays zoomed in */
+    '@media(max-width:768px){input[type=search],input[type=text],select,textarea{font-size:16px!important}}',
     'body{padding-bottom:72px}'
   ].join('');
   document.head.appendChild(css);
