@@ -1,0 +1,33 @@
+# Adds <script src="nav.js"></script> to any chapter / tests / practice page uploaded without it.
+name: Add nav bar to new uploads
+on:
+  push:
+    branches: [main]
+    paths: ['*_ch*.html', '*_tests.html', '*_practice.html']
+permissions:
+  contents: write
+jobs:
+  add-nav:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Insert nav.js line where missing
+        run: |
+          changed=""
+          for f in *_ch*.html *_tests.html *_practice.html; do
+            [ -f "$f" ] || continue
+            grep -q 'src="nav.js"' "$f" && continue
+            if grep -q '</body>' "$f"; then
+              perl -0pi -e 's#</body>(?![\s\S]*</body>)#<script src="nav.js"></script>\n</body>#' "$f"
+            else
+              printf '\n<script src="nav.js"></script>\n' >> "$f"
+            fi
+            changed="$changed $f"
+          done
+          if [ -n "$changed" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add $changed
+            git commit -m "Auto: add nav bar to$changed"
+            git push
+          fi
