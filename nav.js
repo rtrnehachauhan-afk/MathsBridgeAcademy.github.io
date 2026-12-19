@@ -140,10 +140,10 @@
   {
     var fs=document.createElement('style');
     fs.textContent='.mba-fig{position:fixed;top:6px;left:8px;right:8px;z-index:85;background:#FFFDF8;border:1px solid #E2D9C6;border-radius:12px;box-shadow:0 3px 12px rgba(60,45,20,.18);padding:4px 30px 4px 6px;text-align:center}'+
-      '.mba-fig[hidden]{display:none}.mba-fig svg{max-width:100%;max-height:26vh;width:auto;height:auto}'+
+      '.mba-fig[hidden]{display:none}.mba-fig svg,.mba-fig img{max-width:100%;max-height:26vh;width:auto;height:auto}'+
       '.mba-fig button{position:absolute;top:2px;right:2px;border:0;background:#F3EAD6;color:#6B5A3A;border-radius:8px;font:600 13px system-ui,sans-serif;padding:4px 7px}'+
       '.mba-fig.mba-min{left:auto;padding:0}.mba-fig.mba-min .mba-figbox{display:none}.mba-fig.mba-min button{position:static}'+
-      '@media(min-width:769px){.mba-fig{left:auto;right:16px;top:16px;width:min(380px,32vw)}.mba-fig svg{max-height:45vh}}'+
+      '@media(min-width:769px){.mba-fig{left:auto;right:16px;top:16px;width:min(380px,32vw)}.mba-fig svg,.mba-fig img{max-height:45vh}}'+
       '@media print{.mba-fig{display:none!important}}';
     document.head.appendChild(fs);
     var dock=document.createElement('div'); dock.className='mba-fig'; dock.hidden=true;
@@ -155,7 +155,7 @@
     tog.addEventListener('click',function(){setMin(!dock.classList.contains('mba-min'));});
     function figFor(panel){
       for(var a=panel.parentElement,i=0;a&&a!==document.body&&i<4;a=a.parentElement,i++){
-        var svgs=a.querySelectorAll('svg');
+        var svgs=a.querySelectorAll('svg,img');
         for(var j=0;j<svgs.length;j++){var g=svgs[j];
           if(panel.contains(g)||g.closest('.katex'))continue;
           if(g.getBoundingClientRect().width>=60)return g;}
