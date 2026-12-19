@@ -51,8 +51,8 @@
     '.mba-top:hover{background:#F5F0E8}',
     '@media (max-width:600px){.mba-nav .mba-t{display:none}}',
     '@media (prefers-reduced-motion:reduce){.mba-nav,.mba-top{transition:none}}',
-    /* Question figures: cap the height so question + figure + buttons fit on one screen */
-    '.q-fig img,.qfigure img{max-height:min(300px,45vh);width:auto!important;max-width:100%;height:auto}.q-fig svg,.qfigure svg{max-height:min(300px,45vh)}',
+    /* Scanned question pictures (img only, never drawn graphs/SVG): cap the height so question + figure + buttons fit on one screen */
+    '.q-fig img,.qfigure img{max-height:min(300px,45vh);width:auto!important;max-width:100%;height:auto}',
     '@media print{.mba-nav,.mba-top{display:none!important}}',
     /* iOS auto-zooms into inputs under 16px and the page stays zoomed in */
     '@media(max-width:768px){input[type=search],input[type=text],select,textarea{font-size:16px!important}}',
