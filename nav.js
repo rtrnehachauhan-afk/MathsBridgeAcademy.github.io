@@ -51,8 +51,8 @@
     '.mba-top:hover{background:#F5F0E8}',
     '@media (max-width:600px){.mba-nav .mba-t{display:none}}',
     '@media (prefers-reduced-motion:reduce){.mba-nav,.mba-top{transition:none}}',
-    /* Scanned question pictures (img only, never drawn graphs/SVG): cap the height so question + figure + buttons fit on one screen */
-    '.q-fig img,.qfigure img{max-height:min(300px,45vh);width:auto!important;max-width:100%;height:auto}',
+    /* Question figures (scanned pictures + drawn figures, never graphs): cap the height so question + figure + buttons fit on one screen */
+    '.q-fig img,.qfigure img,.q-fig svg[data-mbafig=f],.qfigure svg[data-mbafig=f]{max-height:min(300px,45vh);width:auto!important;max-width:100%;height:auto}',
     '@media print{.mba-nav,.mba-top{display:none!important}}',
     /* iOS auto-zooms into inputs under 16px and the page stays zoomed in */
     '@media(max-width:768px){input[type=search],input[type=text],select,textarea{font-size:16px!important}}',
@@ -162,9 +162,17 @@
       }
       return null;
     }
+    // Drawn figures get capped; graphs (many grid lines or number labels) keep full size
+    function markFigs(){
+      var gs=document.querySelectorAll('.q-fig svg:not([data-mbafig]),.qfigure svg:not([data-mbafig])');
+      for(var i=0;i<gs.length;i++){var g=gs[i],n=0,t=g.querySelectorAll('text');
+        for(var j=0;j<t.length;j++)if(/^-?\d+$/.test(t[j].textContent.trim()))n++;
+        g.setAttribute('data-mbafig',(g.querySelectorAll('line').length>=12||n>=4)?'g':'f');}
+    }
+    markFigs();
     var pend=false;
     function check(){
-      pend=false;
+      pend=false; markFigs();
       var mid=window.innerHeight/2, fig=null, ps=document.querySelectorAll('.solution-panel');
       for(var i=0;i<ps.length;i++){var r=ps[i].getBoundingClientRect();
         if(r.height&&r.top<mid&&r.bottom>window.innerHeight*0.42){var g=figFor(ps[i]);if(g&&g.getBoundingClientRect().bottom<40){fig=g;break;}}}
