@@ -27,3 +27,9 @@ body{font-family:Montserrat,'Segoe UI',system-ui,sans-serif;background:#F3F0E8 r
 .ch-tests{border-top:2px dashed #E2C26C}
 .empty-note{border-radius:3px;font-family:Kalam,cursive;font-size:16px;background:#fbefc4}
 .panel{position:relative}
+.ch-card.locked{opacity:1}
+.ch-name,.ch-card.locked .ch-name{color:#1d3a30;font-weight:700}
+.ch-num{color:#9a7a22;font-weight:700}
+.ch-pill{color:#1d3a30}
+.ch-status-lock{color:#6b5a2a;font-family:Kalam,cursive;font-size:14px;font-weight:700}
+.ch-status-ok{font-family:Kalam,cursive;font-size:14px}
