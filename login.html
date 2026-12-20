@@ -9,37 +9,34 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#618985">
 <link rel="manifest" href="manifest.json">
+<link rel="preload" href="assets/fonts/montserrat-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:Montserrat;font-weight:400;font-display:swap;src:url(assets/fonts/montserrat-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Montserrat;font-weight:800;font-display:swap;src:url(assets/fonts/montserrat-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:Kalam;font-weight:700;font-display:swap;src:url(assets/fonts/kalam-latin-700-normal.woff2) format('woff2')}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Segoe UI',system-ui,sans-serif;background:#F5F0E8;color:#1a1a1a;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-
-.bg{position:fixed;inset:0;z-index:0;overflow:hidden}
-.bg-pattern{position:absolute;inset:0;background-image:radial-gradient(circle,rgba(45,90,61,.06) 1px,transparent 1px);background-size:28px 28px}
-.bg-glow{position:absolute;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(45,90,61,.08) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%)}
-
-.card{position:relative;z-index:1;background:#fff;border-radius:20px;padding:40px 36px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(45,90,61,.12),0 0 0 1px rgba(45,90,61,.1)}
-
-.logo{text-align:center;margin-bottom:32px}
-.logo img{width:140px;height:auto;margin-bottom:12px}
-.logo-sub{font-size:11px;color:#2D5A3D;margin-top:2px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
-.logo-tagline{font-size:12px;color:#888;margin-top:5px;font-style:italic}
-
-.divider{height:2px;background:linear-gradient(90deg,transparent,#C9A84C,transparent);margin-bottom:28px}
-
+body{font-family:Montserrat,'Segoe UI',system-ui,sans-serif;background:#F3F0E8;color:#1d2b25;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;
+ background-image:linear-gradient(rgba(36,68,58,.07) 6px,transparent 6px),linear-gradient(90deg,rgba(36,68,58,.07) 6px,transparent 6px);background-size:150px 150px}
+.bg{display:none}
+.card{position:relative;z-index:1;background:#fff;border-radius:24px;padding:34px 32px 28px;width:100%;max-width:420px;border:5px solid #E2C26C;box-shadow:10px 10px 0 #24443A,0 20px 50px rgba(36,68,58,.15)}
+.card:before{content:"π   Σ   √x   a²";position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:#24443A;color:#E2C26C;font-weight:800;font-size:13px;letter-spacing:.1em;padding:5px 16px;border-radius:20px;white-space:pre}
+.logo{text-align:center;margin-bottom:22px}
+.logo img{width:230px;max-width:100%;height:auto;margin-bottom:6px}
+.logo-sub{display:inline-block;font-size:12px;color:#fff;background:#24443A;letter-spacing:.14em;text-transform:uppercase;font-weight:800;padding:5px 14px;border-radius:14px}
+.logo-tagline{font-family:Kalam,cursive;font-size:20px;color:#24443A;margin-top:8px;font-weight:700}
+.divider{height:10px;margin:0 auto 22px;width:150px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 10'%3E%3Cpath d='M3 7 C 40 2, 100 2, 147 6' fill='none' stroke='%23E2C26C' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 .field{margin-bottom:16px}
-.field label{display:block;font-size:11px;font-weight:700;color:#2D5A3D;text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px}
-.field input{width:100%;background:#F5F0E8;border:2px solid rgba(45,90,61,.2);border-radius:10px;padding:12px 16px;font-size:16px;color:#1a1a1a;outline:none;transition:border-color .15s}
-.field input:focus{border-color:#2D5A3D}
-.field input::placeholder{color:#aaa}
-
-.err{background:#FFF0F0;color:#8B0000;border:1px solid #ffcccc;border-radius:8px;padding:9px 14px;font-size:13px;font-weight:600;margin-bottom:16px;display:none}
+.field label{display:block;font-size:11px;font-weight:800;color:#24443A;text-transform:uppercase;letter-spacing:.1em;margin-bottom:7px}
+.field input{width:100%;background:#F3F0E8;border:2px solid rgba(36,68,58,.18);border-radius:12px;padding:13px 16px;font-size:16px;color:#1d2b25;outline:none;transition:border-color .15s,box-shadow .15s;font-family:inherit}
+.field input:focus{border-color:#24443A;box-shadow:0 0 0 4px rgba(226,194,108,.35)}
+.field input::placeholder{color:#9aa39f}
+.err{background:#FFF0F0;color:#8B0000;border:1px solid #ffcccc;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:600;margin-bottom:16px;display:none}
 .err.show{display:block}
-
-.btn{width:100%;padding:13px;background:#2D5A3D;border:none;border-radius:10px;font-size:15px;font-weight:700;color:#fff;cursor:pointer;transition:all .15s;margin-top:4px;letter-spacing:.02em}
-.btn:hover{background:#1e3d2a;box-shadow:0 4px 16px rgba(45,90,61,.3)}
-
-.footer{text-align:center;margin-top:20px;font-size:11px;color:#aaa}
-.footer span{color:#C9A84C;font-weight:600}
+.btn{width:100%;padding:14px;background:#24443A;border:none;border-radius:12px;font-size:16px;font-weight:800;color:#fff;cursor:pointer;transition:all .15s;margin-top:4px;font-family:inherit;letter-spacing:.03em}
+.btn:hover{background:#1a3229;box-shadow:0 6px 18px rgba(36,68,58,.3);transform:translateY(-1px)}
+.footer{text-align:center;margin-top:18px;font-size:12px;color:#5d6b65}
+.footer span{color:#C9A84C;font-weight:800}
+.back{margin-top:22px;font-size:14px;font-weight:800;color:#24443A;text-decoration:none;border-bottom:2px solid #E2C26C}
 </style>
 </head>
 <body>
@@ -47,7 +44,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#F5F0E8;color:#1a1a1
 
 <div class="card">
   <div class="logo">
-    <img src="main_logo.png" alt="MathsBridge Academy">
+    <img src="assets/img/logo.webp" alt="Maths Bridge Academy">
     <div class="logo-sub">Student Portal</div>
     <div class="logo-tagline">Mentored by Neha Ma'am</div>
   </div>
@@ -67,6 +64,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#F5F0E8;color:#1a1a1
 
   <div class="footer">MathsBridge Academy &nbsp;·&nbsp; <span>ICSE & CBSE</span> &nbsp;·&nbsp; Class 8–10</div>
 </div>
+<a class="back" href="./">← Back to home</a>
 
 <script>
 const STUDENTS = {

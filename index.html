@@ -95,7 +95,7 @@ nav img{height:46px;width:auto}
 .why li:before{content:"✓";position:absolute;left:0;top:6px;width:22px;height:22px;border-radius:50%;background:var(--gold);color:var(--g);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
 
 /* about */
-.about{display:grid;grid-template-columns:.8fr 1.2fr;gap:30px;align-items:center}
+.about{max-width:760px;margin:0 auto}
 .about .pic{border-radius:50%;width:min(280px,80%);aspect-ratio:1;overflow:hidden;background:var(--gold);justify-self:center;border:6px solid #fff;box-shadow:0 10px 30px rgba(36,68,58,.18)}
 .about .pic img{width:100%;height:100%;object-fit:cover;object-position:top}
 .handbox{border:4px solid var(--gold);border-radius:12px 22px 10px 24px;padding:26px 28px;background:rgba(255,255,255,.6);position:relative}
@@ -237,7 +237,6 @@ footer{text-align:center;padding:30px 20px 90px;color:var(--mute);font-size:13px
 
 <section style="padding-top:0"><div class="wrap">
   <div class="about">
-    <div class="pic rev"><img src="assets/img/neha.webp" alt="Neha Ma'am" loading="lazy"></div>
     <div class="handbox rev">
       <h3>About Neha Ma'am</h3>
       <ul>
