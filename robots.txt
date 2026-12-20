@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://mathsbridgeacademy.github.io/sitemap.xml
+Sitemap: https://rtrnehachauhan-afk.github.io/MathsBridgeAcademy.github.io/sitemap.xml
