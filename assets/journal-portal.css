@@ -32,3 +32,8 @@ body{font-family:Montserrat,'Segoe UI',system-ui,sans-serif;background:#F3F0E8 r
 .ch-pill{color:#1d3a30}
 .ch-status-lock{color:#6b5a2a;font-family:Kalam,cursive;font-size:14px;font-weight:700}
 .ch-status-ok{font-family:Kalam,cursive;font-size:14px}
+.doc-missing{opacity:.8}
+.doc-sub{color:#6b5a2a}
+.doc-title{font-weight:700}
+.mba-nav{border-radius:255px 16px 225px 16px/16px 225px 16px 255px!important;border:2px solid #24443A!important;box-shadow:3px 3px 0 #E2C26C!important;background:#fffdf6!important}
+.mba-nav,.mba-nav *{font-family:Kalam,cursive!important}
