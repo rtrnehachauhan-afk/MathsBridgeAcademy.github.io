@@ -306,6 +306,8 @@ nav .wrap{max-width:1180px;gap:18px}
 .nl a:hover{color:var(--gold)}
 .nl a:first-child{border-bottom:2px solid var(--gold)}
 nav .btn-gold{box-shadow:2px 2px 0 rgba(0,0,0,.25)}
+.nr{display:flex;gap:10px;flex:none}
+@media(max-width:420px){.nr .btn{padding:8px 11px;font-size:13px}}
 /* hero */
 .hero .wrap{grid-template-columns:1fr 1.05fr;gap:24px}
 .hero .wrap>div:first-child{text-align:center}
@@ -407,8 +409,8 @@ footer{background:var(--g2);color:#cfd9d3;padding-top:18px;margin-top:0}
 
 <nav><div class="wrap">
   <a class="nb" href="#"><img src="assets/img/logo.webp" alt="Maths Bridge Academy logo"><span>Maths Bridge<br><small>Academy</small></span></a>
-  <div class="nl"><a href="#">Home</a><a href="#about">About</a><a href="#courses">Courses</a><a href="login.html">Student Portal</a><a href="#gallery">Gallery</a><a href="#find">Contact</a></div>
-  <a class="btn btn-gold btn-sm" href="https://wa.me/919892005310?text=Hi%20Neha%20Ma'am%2C%20I'd%20like%20to%20know%20about%20admission%20for%20maths%20classes.">Enroll Now</a>
+  <div class="nl"><a href="#">Home</a><a href="#about">About</a><a href="#courses">Courses</a><a href="#portal">Student Portal</a><a href="#gallery">Gallery</a><a href="#find">Contact</a></div>
+  <div class="nr"><a class="btn btn-ow btn-sm" href="login.html">Student Login →</a><a class="btn btn-gold btn-sm" href="https://wa.me/919892005310?text=Hi%20Neha%20Ma'am%2C%20I'd%20like%20to%20know%20about%20admission%20for%20maths%20classes.">Enroll Now</a></div>
 </div></nav>
 
 <header class="hero"><div class="wrap">
@@ -547,7 +549,6 @@ footer{background:var(--g2);color:#cfd9d3;padding-top:18px;margin-top:0}
         <li>Practice papers and tests with answer keys</li>
         <li>Step-by-step solutions</li>
       </ul>
-      <a class="btn btn-g" href="login.html">Student Login →</a>
     </div>
     <div class="mock" aria-hidden="true">
       <div class="bar"><i></i><i></i><i></i></div>
