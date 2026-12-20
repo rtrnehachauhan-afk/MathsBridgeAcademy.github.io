@@ -188,6 +188,13 @@ footer{text-align:center;padding:30px 20px 90px;color:var(--mute);font-size:13px
  .steps{grid-template-columns:repeat(2,1fr)}.steps:before{display:none}
  nav .call{display:none}
 }
+
+/* clustered collage */
+.gal{display:block;columns:3;column-gap:18px}
+.gi,.gi.main{width:100%;max-width:none;margin:0 0 18px;break-inside:avoid;display:inline-block}
+.gi.main{column-span:all;display:block;width:min(760px,100%);margin:0 auto 26px}
+.gi span{font-size:17px}
+@media(max-width:820px){.gal{columns:2;column-gap:10px}.gi,.gi.main{margin-bottom:12px}.gi{padding:5px 5px 0}.gi span{font-size:13px}}
 /* ===== handmade journal layer ===== */
 body{background-color:#F3F0E8;background-image:radial-gradient(rgba(36,68,58,.16) 1.3px,transparent 1.6px);background-size:26px 26px}
 h2{font-family:Kalam,cursive;font-weight:700;font-size:clamp(32px,5.5vw,46px);letter-spacing:.01em}
@@ -374,14 +381,14 @@ section{position:relative}
   <p class="sub">Our students, our classrooms</p>
   <div class="journal"><span class="doodle" style="right:22px;top:6px">✿ memories</span><div class="gal">
     <a class="gi main" href="assets/img/gallery/g1.webp"><img src="assets/img/gallery/g1.webp" alt="Festive celebration at the academy" loading="lazy"><span>One big family ❤</span></a>
-    <a class="gi" href="assets/img/gallery/g7.webp"><img src="assets/img/gallery/g7_s.webp" alt="Students celebrating with Neha Ma'am" loading="lazy"><span>Our champions! 🎉</span></a>
-    <a class="gi" href="assets/img/gallery/g10.webp"><img src="assets/img/gallery/g10_s.webp" alt="Festival celebration with the whole batch" loading="lazy"><span>Festive vibes ✨</span></a>
     <a class="gi tall" href="assets/img/gallery/g8.webp"><img src="assets/img/gallery/g8_s.webp" alt="Neha Ma'am at her desk" loading="lazy"><span>Ma'am at work ✏️</span></a>
-    <a class="gi" href="assets/img/gallery/g3.webp"><img src="assets/img/gallery/g3_s.webp" alt="Students solving problems in class" loading="lazy"><span>Practice time</span></a>
+    <a class="gi" href="assets/img/gallery/g7.webp"><img src="assets/img/gallery/g7_s.webp" alt="Students celebrating with Neha Ma'am" loading="lazy"><span>Our champions! 🎉</span></a>
     <a class="gi" href="assets/img/gallery/g2.webp"><img src="assets/img/gallery/g2_s.webp" alt="Test in the smart-TV classroom" loading="lazy"><span>Smart classroom</span></a>
     <a class="gi" href="assets/img/gallery/g9.webp"><img src="assets/img/gallery/g9_s.webp" alt="Students after class" loading="lazy"><span>After-class smiles</span></a>
     <a class="gi" href="assets/img/gallery/g4.webp"><img src="assets/img/gallery/g4_s.webp" alt="Parent–teacher session" loading="lazy"><span>Parents' meet</span></a>
+    <a class="gi" href="assets/img/gallery/g3.webp"><img src="assets/img/gallery/g3_s.webp" alt="Students solving problems in class" loading="lazy"><span>Practice time</span></a>
     <a class="gi" href="assets/img/gallery/g6.webp"><img src="assets/img/gallery/g6_s.webp" alt="Weekly test in progress" loading="lazy"><span>Weekly test</span></a>
+    <a class="gi" href="assets/img/gallery/g10.webp"><img src="assets/img/gallery/g10_s.webp" alt="Festival celebration with the whole batch" loading="lazy"><span>Festive vibes ✨</span></a>
     <a class="gi" href="assets/img/gallery/g5.webp"><img src="assets/img/gallery/g5_s.webp" alt="Group practice session" loading="lazy"><span>Doubt-solving</span></a>
   </div></div>
 </div></section>
