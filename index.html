@@ -326,8 +326,10 @@ nav .btn-gold{box-shadow:2px 2px 0 rgba(0,0,0,.25)}
 .note li{font-family:Kalam,cursive;font-size:18px;color:var(--g);padding:6px 0 6px 28px;position:relative;border-bottom:1px solid rgba(36,68,58,.12)}
 .note li:last-child{border:0}
 .note li:before{content:"✓";position:absolute;left:2px;font-weight:700;font-size:20px}
-.plane.p1{right:auto;left:-4px;top:-96px;width:112px;height:auto;z-index:5;opacity:1}
-@media(max-width:820px){.plane.p1{left:-2px;top:-14px;width:80px}}
+.plane.p1{right:auto;left:-14px;top:-108px;width:100px;height:auto;z-index:5;opacity:1}
+@media(max-width:1180px){.plane.p1{left:-22px;top:-96px;width:84px}}
+@media(max-width:1000px){.plane.p1{left:-22px;top:-84px;width:66px}.frame>.stk{display:none}.duo .why{margin-bottom:34px}}
+@media(max-width:820px){.plane.p1{left:-2px;top:-66px;width:68px}.hero .photo{margin-top:64px}}
 /* trust strip */
 .trust{background:#fbf6e6;border:1.5px solid rgba(201,168,76,.45);border-radius:14px;box-shadow:0 6px 18px rgba(36,68,58,.08);gap:0}
 .trust div{display:flex;align-items:center;justify-content:center;gap:14px;background:none!important;box-shadow:none;rotate:0deg!important;padding:16px 10px;text-align:left;border-right:1.5px solid rgba(201,168,76,.4)!important}
@@ -406,7 +408,7 @@ footer{background:var(--g2);color:#cfd9d3;padding-top:18px;margin-top:0}
 }
 
 .nl a,.nb span{white-space:nowrap}
-@media(max-width:1180px){.why .dz{display:none}.nb span{display:none}.nl{gap:16px;font-size:13.5px}}
+@media(max-width:1180px){.why .dz{display:none}.study>.stk{display:none}.nb span{display:none}.nl{gap:16px;font-size:13.5px}}
 /* line doodles */
 .dz{position:absolute;pointer-events:none;z-index:3;fill:none;stroke:var(--g);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
 .dz.gold{stroke:#b8952f}
@@ -426,7 +428,7 @@ footer{background:var(--g2);color:#cfd9d3;padding-top:18px;margin-top:0}
 
 <header class="hero"><div class="wrap">
   <div>
-    <svg class="dz dt gold" style="right:2%;top:150px;width:46px;rotate:20deg" viewBox="0 0 40 24" aria-hidden="true"><path d="M5 20 L12 6 M19 20 L20 2 M33 20 L28 6"/></svg><img class="logo-hero" src="assets/img/logo.webp" width="472" height="365" alt="Maths Bridge Academy — Nurturing Young Minds Through Maths Mastery">
+    <img class="logo-hero" src="assets/img/logo.webp" width="472" height="365" alt="Maths Bridge Academy — Nurturing Young Minds Through Maths Mastery">
     <div class="mentor hand">Mentored by Neha Ma'am</div>
     <div class="hl">CBSE • ICSE <i>|</i> Classes 8–10</div><br>
     <div class="admit2"><b>Admissions Open</b><span>2026–27</span></div>
@@ -437,7 +439,7 @@ footer{background:var(--g2);color:#cfd9d3;padding-top:18px;margin-top:0}
   </div>
   <div class="photo">
     <img class="plane p1" src="assets/stickers/plane.webp" width="320" height="316" alt="" aria-hidden="true">
-    <div class="frame"><img class="stk" src="assets/stickers/calculator.webp?v=4" alt="" aria-hidden="true" style="right:-50px;bottom:-62px;width:92px;rotate:12deg"><img src="assets/img/neha.webp" width="439" height="574" alt="Neha Ma'am, founder of Maths Bridge Academy"></div>
+    <div class="frame"><img class="stk" src="assets/stickers/calculator.webp?v=4" alt="" aria-hidden="true" style="right:-56px;bottom:-74px;width:88px;rotate:12deg"><img src="assets/img/neha.webp" width="439" height="574" alt="Neha Ma'am, founder of Maths Bridge Academy"></div>
     <ul class="note"><li>Concept clarity</li><li>Exam-focused practice</li><li>Doubt solving</li><li>Personal attention</li></ul>
     <svg class="dz dt" style="right:0;bottom:-30px;width:62px" viewBox="0 0 60 80" aria-hidden="true"><path d="M10 35 L14 76 H46 L50 35 Z M18 42 L21 70 M30 42 V70 M42 42 L39 70 M20 35 L16 9 L18 3 L21 8 L25 35 M30 35 V6 H35 V35 M38 35 L45 11 L51 13 L44 35"/></svg>
   </div>
@@ -481,7 +483,7 @@ footer{background:var(--g2);color:#cfd9d3;padding-top:18px;margin-top:0}
 </div></section>
 
 <section><div class="wrap duo">
-  <div class="why rev"><svg class="dz dt" style="right:26px;bottom:26px;width:46px;stroke:#efe9da;opacity:.7" viewBox="0 0 60 80" aria-hidden="true"><circle cx="30" cy="8" r="5"/><path d="M30 13 L12 76 M30 13 L48 70 L50 78 M17 52 Q30 58 43 50"/></svg><img class="stk" src="assets/stickers/ruler.webp?v=3" alt="" aria-hidden="true" style="left:-30px;bottom:-30px;width:240px;rotate:-6deg">
+  <div class="why rev"><svg class="dz dt" style="right:26px;bottom:26px;width:46px;stroke:#efe9da;opacity:.7" viewBox="0 0 60 80" aria-hidden="true"><circle cx="30" cy="8" r="5"/><path d="M30 13 L12 76 M30 13 L48 70 L50 78 M17 52 Q30 58 43 50"/></svg><img class="stk dt" src="assets/stickers/ruler.webp?v=3" alt="" aria-hidden="true" style="left:-30px;bottom:-30px;width:240px;rotate:-6deg">
     <div>
       <h2>Why Choose Us?</h2><span class="uline"></span>
       <p class="lead">Only Mathematics, no distractions. Aligned with Board syllabus, exam patterns, and marking schemes.</p>
@@ -497,7 +499,7 @@ footer{background:var(--g2);color:#cfd9d3;padding-top:18px;margin-top:0}
     </ul>
   </div>
 <div class="how">
-  <h2>How Neha Ma'am teaches</h2><svg class="dz dt gold" style="right:0;top:-6px;width:44px;rotate:25deg" viewBox="0 0 40 24" aria-hidden="true"><path d="M5 20 L12 6 M19 20 L20 2 M33 20 L28 6"/></svg><span class="uline"></span>
+  <h2>How Neha Ma'am teaches</h2><svg class="dz dt gold" style="right:-4px;top:-46px;width:40px;rotate:25deg" viewBox="0 0 40 24" aria-hidden="true"><path d="M5 20 L12 6 M19 20 L20 2 M33 20 L28 6"/></svg><span class="uline"></span>
   <p class="sub">Every chapter, the same four steps.</p>
   <div class="steps">
     <div class="step rev"><div class="n">1</div><h3>Concept</h3><p>Understand why, not just how.</p></div>
