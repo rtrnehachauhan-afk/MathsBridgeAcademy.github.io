@@ -212,7 +212,7 @@ if(!raw){window.location.href='login.html';}
 const user=JSON.parse(raw);
 
 document.getElementById('welcome-name').textContent='Welcome, '+user.name+'!';
-document.getElementById('welcome-sub').textContent=user.board+' · Class '+user.cls+' · MathsBridge Academy';
+document.getElementById('welcome-sub').textContent=user.board+' · Class '+user.cls+' · Maths Bridge Academy';
 const bb=document.getElementById('badge-board');
 bb.textContent=user.board;
 bb.className='badge '+(user.board==='ICSE'?'badge-icse':'badge-cbse');
