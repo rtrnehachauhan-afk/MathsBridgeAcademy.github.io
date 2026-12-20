@@ -207,7 +207,7 @@ const CHAPTERS = {
 };
 
 const raw=sessionStorage.getItem('mba_user');
-if(!raw){window.location.href='index.html';}
+if(!raw){window.location.href='login.html';}
 const user=JSON.parse(raw);
 
 document.getElementById('welcome-name').textContent='Welcome, '+user.name+'!';
@@ -274,7 +274,7 @@ if(!chapters.length){
 
 function logout(){
   sessionStorage.removeItem('mba_user');
-  window.location.href='index.html';
+  window.location.href='login.html';
 }
 </script>
 </body>

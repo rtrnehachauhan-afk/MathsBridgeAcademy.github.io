@@ -6,6 +6,10 @@
 <title>Maths Bridge Academy | ICSE & CBSE Maths Coaching, Kolshet Road, Thane West</title>
 <meta name="description" content="Maths-only coaching for Classes 8–10 (ICSE & CBSE) on Kolshet Road, Thane West, near Lodha Amara. Small batches taught by Neha Ma'am. Board prep, Olympiad & IPM. Call +91 98920 05310.">
 <link rel="canonical" href="https://rtrnehachauhan-afk.github.io/MathsBridgeAcademy.github.io/">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#618985">
+<link rel="manifest" href="manifest.json">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Maths Bridge Academy — Maths Coaching, Thane West">
 <meta property="og:description" content="ICSE & CBSE Maths, Classes 8–10. Small batches. Kolshet Road, Thane West.">
@@ -14,122 +18,230 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"EducationalOrganization","name":"Maths Bridge Academy","url":"https://rtrnehachauhan-afk.github.io/MathsBridgeAcademy.github.io/","logo":"https://rtrnehachauhan-afk.github.io/MathsBridgeAcademy.github.io/main_logo.png","telephone":"+919892005310","address":{"@type":"PostalAddress","streetAddress":"425 Lodha Signet, Kolshet Road, beside Lodha Amara, Thane West","addressLocality":"Thane","addressRegion":"Maharashtra","postalCode":"400607","addressCountry":"IN"},"founder":{"@type":"Person","name":"Neha"},"areaServed":["Kolshet","Balkum","Dhokali","Manpada","Hiranandani Estate","Ghodbunder Road","Thane West"],"description":"Maths-only coaching for Classes 8–10, ICSE and CBSE board exams, Olympiad and IPM.","sameAs":["https://www.google.com/maps?cid=15306905070730878519"]}
 </script>
-<link rel="icon" type="image/png" href="favicon.png">
-<link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#618985">
-<link rel="manifest" href="manifest.json">
 <style>
+:root{--g:#2D5A3D;--g2:#1e3d2a;--gold:#C9A84C;--cream:#F5F0E8;--teal:#618985;--ink:#1a1a1a;--mute:#666}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Segoe UI',system-ui,sans-serif;background:#F5F0E8;color:#1a1a1a;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--cream);color:var(--ink);line-height:1.6;background-image:radial-gradient(circle,rgba(45,90,61,.06) 1px,transparent 1px);background-size:28px 28px}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+section{padding:64px 0}
+h2{font-size:clamp(24px,4vw,32px);color:var(--g);text-align:center;margin-bottom:8px}
+.sub{text-align:center;color:var(--mute);margin-bottom:36px}
+.rule{width:80px;height:2px;margin:0 auto 14px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
 
-.bg{position:fixed;inset:0;z-index:0;overflow:hidden}
-.bg-pattern{position:absolute;inset:0;background-image:radial-gradient(circle,rgba(45,90,61,.06) 1px,transparent 1px);background-size:28px 28px}
-.bg-glow{position:absolute;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(45,90,61,.08) 0%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%)}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(245,240,232,.92);backdrop-filter:blur(8px);border-bottom:1px solid rgba(45,90,61,.1)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+nav img{height:40px}
+.btn{display:inline-block;padding:12px 22px;border-radius:10px;font-weight:700;font-size:15px;transition:all .15s}
+.btn-g{background:var(--g);color:#fff}.btn-g:hover{background:var(--g2);box-shadow:0 4px 16px rgba(45,90,61,.3)}
+.btn-o{border:2px solid var(--g);color:var(--g)}.btn-o:hover{background:var(--g);color:#fff}
+.btn-sm{padding:8px 16px;font-size:14px}
 
-.card{position:relative;z-index:1;background:#fff;border-radius:20px;padding:40px 36px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(45,90,61,.12),0 0 0 1px rgba(45,90,61,.1)}
+/* hero */
+.hero{position:relative;padding:72px 0 64px;text-align:center;overflow:hidden}
+.hero svg.curve{position:absolute;left:50%;top:40px;transform:translateX(-50%);width:900px;max-width:140%;opacity:.5;z-index:0}
+.hero svg.curve path{stroke-dasharray:1200;stroke-dashoffset:1200;animation:draw 2.4s ease-out .3s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.hero .wrap{position:relative;z-index:1}
+.hero img.logo{width:150px;margin-bottom:18px}
+.hero h1{font-size:clamp(30px,6vw,48px);line-height:1.15;color:var(--g);margin-bottom:14px}
+.hero h1 span{color:var(--gold)}
+.hero p{font-size:clamp(16px,2.5vw,19px);color:#444;max-width:620px;margin:0 auto 28px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 
-.logo{text-align:center;margin-bottom:32px}
-.logo img{width:140px;height:auto;margin-bottom:12px}
-.logo-sub{font-size:11px;color:#2D5A3D;margin-top:2px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
-.logo-tagline{font-size:12px;color:#888;margin-top:5px;font-style:italic}
+/* trust */
+.trust{background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(45,90,61,.1);display:grid;grid-template-columns:repeat(4,1fr);margin-top:-8px}
+.trust div{padding:22px 10px;text-align:center;border-right:1px solid rgba(45,90,61,.08)}
+.trust div:last-child{border:none}
+.trust b{display:block;font-size:24px;color:var(--g)}
+.trust small{color:var(--mute);font-size:13px}
 
-.divider{height:2px;background:linear-gradient(90deg,transparent,#C9A84C,transparent);margin-bottom:28px}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{background:#fff;border-radius:16px;padding:26px 22px;box-shadow:0 0 0 1px rgba(45,90,61,.1);transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-4px);box-shadow:0 14px 36px rgba(45,90,61,.14),0 0 0 1px rgba(45,90,61,.1)}
+.card .ic{width:46px;height:46px;border-radius:12px;background:var(--cream);color:var(--g);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;margin-bottom:14px}
+.card h3{color:var(--g);font-size:18px;margin-bottom:6px}
+.card p{color:var(--mute);font-size:14.5px}
 
-.field{margin-bottom:16px}
-.field label{display:block;font-size:11px;font-weight:700;color:#2D5A3D;text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px}
-.field input{width:100%;background:#F5F0E8;border:2px solid rgba(45,90,61,.2);border-radius:10px;padding:12px 16px;font-size:16px;color:#1a1a1a;outline:none;transition:border-color .15s}
-.field input:focus{border-color:#2D5A3D}
-.field input::placeholder{color:#aaa}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;position:relative}
+.step{text-align:center;padding:10px}
+.step .n{width:56px;height:56px;border-radius:50%;margin:0 auto 12px;background:var(--g);color:#fff;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 6px rgba(201,168,76,.25)}
+.step h3{color:var(--g);font-size:17px}
+.step p{color:var(--mute);font-size:14px}
+.steps:before{content:"";position:absolute;top:38px;left:12%;right:12%;height:2px;background:linear-gradient(90deg,var(--gold),var(--teal));z-index:-1}
 
-.err{background:#FFF0F0;color:#8B0000;border:1px solid #ffcccc;border-radius:8px;padding:9px 14px;font-size:13px;font-weight:600;margin-bottom:16px;display:none}
-.err.show{display:block}
+/* portal */
+.portal{background:var(--g);color:#fff;border-radius:20px;padding:44px 32px;display:grid;grid-template-columns:1.2fr 1fr;gap:30px;align-items:center}
+.portal h2{color:#fff;text-align:left}
+.portal p{opacity:.9;margin-bottom:10px}
+.portal ul{list-style:none;margin:14px 0 22px}
+.portal li{padding:4px 0}.portal li:before{content:"✓ ";color:var(--gold);font-weight:800}
+.mock{background:var(--cream);border-radius:14px;padding:16px;color:var(--ink);box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.mock .bar{display:flex;gap:6px;margin-bottom:12px}.mock .bar i{width:10px;height:10px;border-radius:50%;background:#ccc}
+.mock .row{background:#fff;border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:13.5px;display:flex;justify-content:space-between;box-shadow:0 0 0 1px rgba(45,90,61,.1)}
+.mock .row b{color:var(--g)}.mock .row span{color:var(--gold);font-weight:700}
+.btn-gold{background:var(--gold);color:var(--g2)}.btn-gold:hover{background:#d8b85c}
 
-.btn{width:100%;padding:13px;background:#2D5A3D;border:none;border-radius:10px;font-size:15px;font-weight:700;color:#fff;cursor:pointer;transition:all .15s;margin-top:4px;letter-spacing:.02em}
-.btn:hover{background:#1e3d2a;box-shadow:0 4px 16px rgba(45,90,61,.3)}
+/* reviews */
+.rv{background:#fff;border-radius:16px;padding:24px;box-shadow:0 0 0 1px rgba(45,90,61,.1)}
+.rv .st{color:var(--gold);letter-spacing:2px;margin-bottom:8px}
+.rv p{font-style:italic;color:#333;margin-bottom:10px}
+.rv small{color:var(--mute)}
+.center{text-align:center;margin-top:24px}
 
-.footer{text-align:center;margin-top:20px;font-size:11px;color:#aaa}
-.footer span{color:#C9A84C;font-weight:600}
+/* find */
+.find{display:grid;grid-template-columns:1fr 1.2fr;gap:24px;align-items:stretch}
+.find .info{background:#fff;border-radius:16px;padding:28px;box-shadow:0 0 0 1px rgba(45,90,61,.1)}
+.find .info h3{color:var(--g);margin-bottom:12px}
+.find .info p{margin-bottom:12px;color:#333}
+.find iframe{width:100%;height:100%;min-height:300px;border:0;border-radius:16px}
+
+footer{text-align:center;padding:30px 20px 90px;color:var(--mute);font-size:13px}
+footer span{color:var(--gold);font-weight:600}
+
+.wa{position:fixed;right:18px;bottom:18px;z-index:30;width:58px;height:58px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.wa svg{width:30px;height:30px;fill:#fff}
+
+.rev{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
+.rev.in{opacity:1;transform:none}
+
+@media(max-width:760px){
+ section{padding:48px 0}
+ .trust{grid-template-columns:repeat(2,1fr)}
+ .trust div:nth-child(2){border-right:none}
+ .trust div:nth-child(-n+2){border-bottom:1px solid rgba(45,90,61,.08)}
+ .steps{grid-template-columns:repeat(2,1fr)}.steps:before{display:none}
+ .portal{grid-template-columns:1fr;padding:32px 22px}
+ .find{grid-template-columns:1fr}
+ nav .call{display:none}
+}
+@media(prefers-reduced-motion:reduce){.rev{opacity:1;transform:none;transition:none}.hero svg.curve path{animation:none;stroke-dashoffset:0}}
 </style>
 </head>
 <body>
-<div class="bg"><div class="bg-pattern"></div><div class="bg-glow"></div></div>
 
-<div class="card">
-  <div class="logo">
-    <img src="main_logo.png" alt="MathsBridge Academy">
-    <div class="logo-sub">Student Portal</div>
-    <div class="logo-tagline">Mentored by Neha Ma'am</div>
+<nav><div class="wrap">
+  <a href="#"><img src="main_logo.png" alt="Maths Bridge Academy logo"></a>
+  <div style="display:flex;gap:10px">
+    <a class="btn btn-o btn-sm call" href="tel:+919892005310">Call</a>
+    <a class="btn btn-g btn-sm" href="login.html">Student Login →</a>
   </div>
-  <div class="divider"></div>
+</div></nav>
 
-  <div class="field">
-    <label>Username</label>
-    <input type="text" id="uname" placeholder="Enter your username" autocomplete="off">
+<header class="hero">
+  <svg class="curve" viewBox="0 0 900 300" fill="none" aria-hidden="true">
+    <path d="M10 260 C 200 260, 260 40, 450 40 S 700 260, 890 260" stroke="#C9A84C" stroke-width="3"/>
+    <path d="M10 280 C 220 280, 280 90, 450 90 S 680 280, 890 280" stroke="#618985" stroke-width="2"/>
+  </svg>
+  <div class="wrap">
+    <img class="logo" src="main_logo.png" alt="Maths Bridge Academy">
+    <h1>Maths, made <span>clear</span>.<br>Results, made certain.</h1>
+    <p>Maths-only coaching for Classes 8–10, ICSE &amp; CBSE, on Kolshet Road, Thane West. Small batches, taught personally by Neha Ma'am.</p>
+    <div class="cta">
+      <a class="btn btn-g" href="https://wa.me/919892005310?text=Hi%20Neha%20Ma'am%2C%20I'd%20like%20to%20know%20about%20maths%20classes.">WhatsApp for a demo class</a>
+      <a class="btn btn-o" href="login.html">Student Login</a>
+    </div>
   </div>
-  <div class="field">
-    <label>Password</label>
-    <input type="password" id="pwd" placeholder="Enter your password" onkeydown="if(event.key==='Enter')login()">
+</header>
+
+<div class="wrap">
+  <div class="trust rev">
+    <div><b>5.0 ★</b><small>39 Google reviews</small></div>
+    <div><b>10+</b><small>years teaching</small></div>
+    <div><b>Small</b><small>batches only</small></div>
+    <div><b>B.Ed.</b><small>B.Sc. Maths</small></div>
   </div>
-
-  <div class="err" id="err">Incorrect username or password. Please try again.</div>
-  <button class="btn" onclick="login()">Login →</button>
-
-  <div class="footer">MathsBridge Academy &nbsp;·&nbsp; <span>ICSE & CBSE</span> &nbsp;·&nbsp; Class 8–10</div>
 </div>
 
-<script>
-const STUDENTS = {
-  "kavya":      { pwd:"9930725285",  board:"ICSE", cls:"X",    name:"Kavya Jha" },
-  "viyan":      { pwd:"9619072983",  board:"ICSE", cls:"X",    name:"Viyan Pawar" },
-  "anvay":      { pwd:"7738385813",  board:"ICSE", cls:"X",    name:"Anvay D Desai" },
-  "ayush":      { pwd:"9920175535",  board:"ICSE", cls:"X",    name:"Ayush Chandwadkar" },
-  "aarav":      { pwd:"9920175535",  board:"ICSE", cls:"X",    name:"Aarav Chandwadkar" },
-  "avani":      { pwd:"809700064",   board:"ICSE", cls:"X",    name:"Avani Dhawan" },
-  "shreya":     { pwd:"9167056257",  board:"CBSE", cls:"X",    name:"Shreya Vinosh" },
-  "maitreya":   { pwd:"9022970269",  board:"CBSE", cls:"X",    name:"Maitreya Bharat Sonawane" },
-  "rishi":      { pwd:"8454854775",  board:"CBSE", cls:"X",    name:"Rishi Yadav" },
-  "vaishnav":   { pwd:"7021778984",  board:"CBSE", cls:"X",    name:"Vaishnav Santosh Kadam" },
-  "asmi":       { pwd:"8850567773",  board:"CBSE", cls:"X",    name:"Asmi Bhushan Gharat" },
-  "dhanishta":  { pwd:"7600991695",  board:"CBSE", cls:"IX",   name:"Dhanishta Sukesh Sawant" },
-  "kritesh":    { pwd:"7045947571",  board:"ICSE", cls:"VIII", name:"Kritesh Vikas Pawar" },
-  "rudransh":   { pwd:"8369056052",  board:"CBSE", cls:"X",    name:"Rudransh Gupta" },
-  "medha":      { pwd:"9920518732",  board:"ICSE", cls:"IX",   name:"Medha Rajesh" },
-  "akshara":    { pwd:"9004443991",  board:"CBSE", cls:"IX",   name:"Akshara Sinha" },
-  "vaansh_s":   { pwd:"9029022101",  board:"CBSE", cls:"X",    name:"Vaansh Solanki" },
-  "gurnika":    { pwd:"9999935135",  board:"ICSE", cls:"IX",   name:"Gurnika Paul" },
-  "avdhut":     { pwd:"7709243437",  board:"CBSE", cls:"X",    name:"Avdhut Nitin Bhoite" },
-  "anay":       { pwd:"9867964830",  board:"ICSE", cls:"IX",   name:"Anay Kiran Chinivar" },
-  "arjun":      { pwd:"9819199361",  board:"ICSE", cls:"IX",   name:"Arjun Utture" },
-  "anaya":      { pwd:"7738166636",  board:"ICSE", cls:"IX",   name:"Anaya Mohite" },
-  "vaansh_y":   { pwd:"961952548",   board:"CBSE", cls:"X",    name:"Vaansh Yadav" },
-  "gurkeerat":  { pwd:"9930619311",  board:"ICSE", cls:"IX",   name:"Gurkeerat Singh Gujral" },
-  "jeet":       { pwd:"9820081642",  board:"ICSE", cls:"IX",   name:"Jeet Parmar" },
-  "jeevika":    { pwd:"7019713934",  board:"CBSE", cls:"IX",   name:"Jeevika Gupta" },
-  "sadhna":     { pwd:"9082826419",  board:"CBSE", cls:"X",    name:"Sadhna" },
-  "neha":       { pwd:"9892005310",  board:"CBSE", cls:"X",    name:"Neha", admin:true },
-  "srivini":    { pwd:"8056567044",  board:"CBSE", cls:"X",    name:"Srivinn Narayanaa" },
-  "tanishka":   { pwd:"8652612619",  board:"ICSE", cls:"IX",   name:"Tanishka Chauhan" },
-  "madhav":     { pwd:"7798989578",  board:"CBSE", cls:"X",     name:"Madhav Yadav" },
-  "maira":      { pwd:"9515110275",  board:"CBSE", cls:"X",     name:"Maira Khanna" },
-  "jivisha":    { pwd:"9892855411",  board:"CBSE", cls:"IX",    name:"Jivisha Kadu" },
-  "krishna":    { pwd:"8879916957",  board:"CBSE", cls:"IX",    name:"Krishna Mohanty" },
-  "miheera":    { pwd:"9930936882",  board:"CBSE", cls:"IX",    name:"Miheera Malkar" },
-};
+<section id="courses"><div class="wrap">
+  <div class="rule"></div>
+  <h2>What we teach</h2>
+  <p class="sub">Only maths. That's the whole focus.</p>
+  <div class="grid">
+    <div class="card rev"><div class="ic">I</div><h3>ICSE Maths · 8–10</h3><p>Selina &amp; RS Aggarwal, chapter by chapter, with board-pattern practice.</p></div>
+    <div class="card rev"><div class="ic">C</div><h3>CBSE Maths · 8–10</h3><p>NCERT first, then exemplar and sample-paper level questions.</p></div>
+    <div class="card rev"><div class="ic">∑</div><h3>Board exam prep</h3><p>Prelim papers, timed tests and revision sprints before boards.</p></div>
+    <div class="card rev"><div class="ic">π</div><h3>Olympiad &amp; IPM</h3><p>Reasoning-heavy maths for competitive and entrance tests.</p></div>
+  </div>
+</div></section>
 
-function login(){
-  const u=document.getElementById('uname').value.trim().toLowerCase();
-  const p=document.getElementById('pwd').value.trim();
-  const err=document.getElementById('err');
-  const s=STUDENTS[u];
-  if(s && s.pwd===p){
-    err.classList.remove('show');
-    sessionStorage.setItem('mba_user',JSON.stringify({username:u,name:s.name,board:s.board,cls:s.cls,admin:s.admin||false}));
-    window.location.href=s.admin?'admin_dashboard.html':'dashboard.html';
-  } else {
-    err.classList.add('show');
-    document.getElementById('pwd').value='';
-  }
-}
+<section style="padding-top:0"><div class="wrap">
+  <div class="rule"></div>
+  <h2>How Neha Ma'am teaches</h2>
+  <p class="sub">Every chapter follows the same four steps.</p>
+  <div class="steps">
+    <div class="step rev"><div class="n">1</div><h3>Concept</h3><p>Understand why, not just how.</p></div>
+    <div class="step rev"><div class="n">2</div><h3>Practice</h3><p>Graded questions, easy to tough.</p></div>
+    <div class="step rev"><div class="n">3</div><h3>Test</h3><p>Weekly tests, mistakes corrected.</p></div>
+    <div class="step rev"><div class="n">4</div><h3>Revise</h3><p>Focused revision before exams.</p></div>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <div class="portal rev">
+    <div>
+      <h2>Our own online student portal</h2>
+      <p>Every student gets a login to practise at home, with step-by-step solutions for each chapter.</p>
+      <ul>
+        <li>Chapter-wise question banks</li>
+        <li>Concept &amp; formula pages</li>
+        <li>Practice papers and tests with answer keys</li>
+      </ul>
+      <a class="btn btn-gold" href="login.html">Student Login →</a>
+    </div>
+    <div class="mock" aria-hidden="true">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <div class="row"><b>Quadratic Equations</b><span>Ch 5</span></div>
+      <div class="row"><b>Arithmetic Progression</b><span>Ch 7</span></div>
+      <div class="row"><b>Similarity</b><span>Ch 14</span></div>
+      <div class="row"><b>Prelim Practice Paper</b><span>Test</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <div class="rule"></div>
+  <h2>What parents say</h2>
+  <p class="sub">From our Google reviews</p>
+  <div class="grid">
+    <div class="rv rev"><div class="st">★★★★★</div><p>"The atmosphere is very supportive, and they pay attention to every student."</p><small>Virendra Naik</small></div>
+    <div class="rv rev"><div class="st">★★★★★</div><p>"I must say best place with great teaching skills."</p><small>Anita Pawar</small></div>
+    <div class="rv rev"><div class="st">★★★★★</div><p>"Neha Teacher is dynamic, dedicated and smart teacher."</p><small>Meena Sivaraman</small></div>
+  </div>
+  <div class="center"><a class="btn btn-o" href="https://www.google.com/maps?cid=15306905070730878519">Read all 39 reviews on Google</a></div>
+</div></section>
+
+<section id="find" style="padding-top:0"><div class="wrap">
+  <div class="rule"></div>
+  <h2>Visit us</h2>
+  <p class="sub">Classes are by appointment. Call or WhatsApp first.</p>
+  <div class="find">
+    <div class="info rev">
+      <h3>Maths Bridge Academy</h3>
+      <p>425 Lodha Signet, Kolshet Road,<br>beside Lodha Amara, Thane West,<br>Thane, Maharashtra 400607</p>
+      <p><a href="tel:+919892005310"><b>+91 98920 05310</b></a></p>
+      <div class="cta" style="justify-content:flex-start">
+        <a class="btn btn-g btn-sm" href="https://wa.me/919892005310">WhatsApp</a>
+        <a class="btn btn-o btn-sm" href="https://www.google.com/maps/dir/?api=1&destination=Maths+Bridge+Academy+Kolshet+Road+Thane">Directions</a>
+      </div>
+    </div>
+    <iframe title="Map to Maths Bridge Academy" loading="lazy" src="https://www.google.com/maps?q=Maths+Bridge+Academy,+Kolshet+Road,+Thane+West&output=embed"></iframe>
+  </div>
+</div></section>
+
+<footer>© Maths Bridge Academy &nbsp;·&nbsp; <span>ICSE &amp; CBSE</span> &nbsp;·&nbsp; Class 8–10 &nbsp;·&nbsp; Kolshet Road, Thane West</footer>
+
+<a class="wa" href="https://wa.me/919892005310" aria-label="WhatsApp Maths Bridge Academy">
+  <svg viewBox="0 0 32 32"><path d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.2.6 4.4 1.7 6.3L3 29l7.3-1.9c1.8 1 3.8 1.5 5.8 1.5 7 0 12.7-5.7 12.7-12.7S23 3 16 3zm0 23.2c-1.9 0-3.7-.5-5.3-1.4l-.4-.2-4.3 1.1 1.2-4.2-.3-.4c-1-1.7-1.5-3.5-1.5-5.5C5.4 9.8 10.2 5.1 16 5.1s10.6 4.7 10.6 10.6S21.8 26.2 16 26.2zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.9s1.2 3.4 1.4 3.6c.2.2 2.4 3.7 5.9 5.2 2.1.9 2.9 1 4 .8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.7-.4z"/></svg>
+</a>
+
+<script>
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.rev').forEach(el=>io.observe(el));
 </script>
 </body>
 </html>
