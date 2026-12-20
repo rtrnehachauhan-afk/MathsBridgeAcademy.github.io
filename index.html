@@ -83,12 +83,26 @@ nav img{height:46px;width:auto}
 .trust b{display:block;font-size:26px;color:var(--g);font-weight:800}
 .trust small{color:var(--mute);font-size:13px}
 
-.gal{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:190px;gap:14px;grid-auto-flow:dense}
-.gi{display:block;border-radius:16px;overflow:hidden;border:4px solid #fff;box-shadow:0 6px 20px rgba(36,68,58,.12)}
-.gi.big{grid-column:span 2;grid-row:span 2}.gi.wide{grid-column:span 2}.gi.tall{grid-row:span 2}.gi.full{grid-column:1/-1;grid-row:span 2}.gi.tall img{object-position:70% 40%}
-.gi img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .4s}
-@media(max-width:820px){.gal{grid-template-columns:repeat(2,1fr);grid-auto-rows:130px;gap:10px}}
-.gi:hover img{transform:scale(1.04)}
+.journal{position:relative;background:#fbf9f3;border-radius:10px 24px 24px 10px;padding:40px 26px 34px 56px;box-shadow:0 14px 40px rgba(36,68,58,.14);
+ background-image:linear-gradient(90deg,transparent 38px,rgba(226,194,108,.7) 38px,rgba(226,194,108,.7) 40px,transparent 40px),repeating-linear-gradient(#fbf9f3 0 33px,rgba(36,68,58,.09) 33px 34px)}
+.journal:before{content:"";position:absolute;left:10px;top:20px;bottom:20px;width:16px;background:radial-gradient(circle at 8px 8px,#24443A 5px,transparent 6px) 0 0/16px 34px repeat-y}
+.gal{display:flex;flex-wrap:wrap;justify-content:center;gap:34px 26px}
+.gi{position:relative;display:block;width:220px;background:#fff;padding:10px 10px 0;box-shadow:0 8px 22px rgba(36,68,58,.18);transform:rotate(-2.5deg);transition:transform .25s,box-shadow .25s}
+.gi:nth-child(3n+2){transform:rotate(2deg)}.gi:nth-child(3n){transform:rotate(-1deg)}
+.gi:hover{transform:rotate(0) scale(1.05);z-index:2;box-shadow:0 16px 34px rgba(36,68,58,.25)}
+.gi:before{content:"";position:absolute;top:-12px;left:50%;width:84px;height:24px;transform:translateX(-50%) rotate(-3deg);background:rgba(226,194,108,.75);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.gi:nth-child(even):before{background:rgba(36,68,58,.55);transform:translateX(-50%) rotate(4deg)}
+.gi img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.gi{width:170px}
+.gi.main{width:min(640px,100%);flex-basis:100%;max-width:640px;margin:0 calc((100% - min(640px,100%))/2) 10px;padding:14px 14px 0;transform:rotate(-1deg)}
+.gi.main img{aspect-ratio:16/10}
+.gi.main span{font-size:24px}
+.gi.main:before{width:130px;height:30px}
+.gi span{font-size:15px}
+.gi.tall img{object-position:70% 30%}
+.gi span{display:block;font-family:Kalam,cursive;font-weight:700;color:#24443A;font-size:17px;line-height:1.2;text-align:center;padding:9px 4px 12px}
+.doodle{position:absolute;font-family:Kalam,cursive;font-weight:700;color:var(--gold2);font-size:22px;opacity:.8}
+@media(max-width:820px){.doodle{display:none}.journal{padding:30px 12px 26px 40px}.journal:before{left:6px}.gal{gap:26px 14px}.gi{width:calc(33.3% - 10px);padding:4px 4px 0}.gi:before{width:44px;height:14px;top:-7px}.gi span{font-size:11.5px;padding:4px 1px 6px}.gi.main{padding:8px 8px 0}.gi.main span{font-size:19px}.gi.main:before{width:90px;height:22px;top:-11px}.gal{gap:20px 10px}}
 .lb{position:fixed;inset:0;z-index:50;background:rgba(20,30,25,.92);display:none;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
 .lb.on{display:flex}.lb img{max-width:100%;max-height:100%;border-radius:10px}
 /* why */
@@ -296,18 +310,18 @@ footer{text-align:center;padding:30px 20px 90px;color:var(--mute);font-size:13px
 <section style="padding-top:0"><div class="wrap">
   <h2>Life at Maths Bridge</h2><span class="uline"></span>
   <p class="sub">Our students, our classrooms</p>
-  <div class="gal">
-    <a class="gi big rev" href="assets/img/gallery/g7.webp"><img src="assets/img/gallery/g7_s.webp" alt="Students celebrating with Neha Ma'am" loading="lazy"></a>
-    <a class="gi wide rev" href="assets/img/gallery/g1.webp"><img src="assets/img/gallery/g1_s.webp" alt="Festive celebration at the academy" loading="lazy"></a>
-    <a class="gi tall rev" href="assets/img/gallery/g8.webp"><img src="assets/img/gallery/g8_s.webp" alt="Neha Ma'am at her desk" loading="lazy"></a>
-    <a class="gi rev" href="assets/img/gallery/g3.webp"><img src="assets/img/gallery/g3_s.webp" alt="Students solving problems in class" loading="lazy"></a>
-    <a class="gi rev" href="assets/img/gallery/g2.webp"><img src="assets/img/gallery/g2_s.webp" alt="Test in the smart-TV classroom" loading="lazy"></a>
-    <a class="gi wide rev" href="assets/img/gallery/g9.webp"><img src="assets/img/gallery/g9_s.webp" alt="Students after class" loading="lazy"></a>
-    <a class="gi wide rev" href="assets/img/gallery/g4.webp"><img src="assets/img/gallery/g4_s.webp" alt="Parent–teacher session" loading="lazy"></a>
-    <a class="gi rev" href="assets/img/gallery/g6.webp"><img src="assets/img/gallery/g6_s.webp" alt="Weekly test in progress" loading="lazy"></a>
-    <a class="gi rev" href="assets/img/gallery/g5.webp"><img src="assets/img/gallery/g5_s.webp" alt="Group practice session" loading="lazy"></a>
-    <a class="gi full rev" href="assets/img/gallery/g10.webp"><img src="assets/img/gallery/g10.webp" alt="Festival celebration with the whole batch" loading="lazy"></a>
-  </div>
+  <div class="journal"><span class="doodle" style="right:22px;top:6px">✿ memories</span><div class="gal">
+    <a class="gi main" href="assets/img/gallery/g7.webp"><img src="assets/img/gallery/g7.webp" alt="Students celebrating with Neha Ma'am" loading="lazy"><span>Our champions! 🎉</span></a>
+    <a class="gi" href="assets/img/gallery/g1.webp"><img src="assets/img/gallery/g1_s.webp" alt="Festive celebration at the academy" loading="lazy"><span>Festive vibes ✨</span></a>
+    <a class="gi tall" href="assets/img/gallery/g8.webp"><img src="assets/img/gallery/g8_s.webp" alt="Neha Ma'am at her desk" loading="lazy"><span>Ma'am at work ✏️</span></a>
+    <a class="gi" href="assets/img/gallery/g3.webp"><img src="assets/img/gallery/g3_s.webp" alt="Students solving problems in class" loading="lazy"><span>Practice time</span></a>
+    <a class="gi" href="assets/img/gallery/g2.webp"><img src="assets/img/gallery/g2_s.webp" alt="Test in the smart-TV classroom" loading="lazy"><span>Smart classroom</span></a>
+    <a class="gi" href="assets/img/gallery/g9.webp"><img src="assets/img/gallery/g9_s.webp" alt="Students after class" loading="lazy"><span>After-class smiles</span></a>
+    <a class="gi" href="assets/img/gallery/g4.webp"><img src="assets/img/gallery/g4_s.webp" alt="Parent–teacher session" loading="lazy"><span>Parents' meet</span></a>
+    <a class="gi" href="assets/img/gallery/g6.webp"><img src="assets/img/gallery/g6_s.webp" alt="Weekly test in progress" loading="lazy"><span>Weekly test</span></a>
+    <a class="gi" href="assets/img/gallery/g5.webp"><img src="assets/img/gallery/g5_s.webp" alt="Group practice session" loading="lazy"><span>Doubt-solving</span></a>
+    <a class="gi" href="assets/img/gallery/g10.webp"><img src="assets/img/gallery/g10_s.webp" alt="Festival celebration with the whole batch" loading="lazy"><span>One big family ❤</span></a>
+  </div></div>
 </div></section>
 
 <div class="lb" id="lb" onclick="this.classList.remove('on')"><img alt=""></div>
