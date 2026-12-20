@@ -9,7 +9,7 @@ body{font-family:Montserrat,'Segoe UI',system-ui,sans-serif;background:#F3F0E8 r
 .tb-logo{background:#F3F0E8;border-radius:6px;padding:3px;height:42px}
 .logout-btn{border-radius:255px 14px 225px 14px/14px 225px 14px 255px}
 .welcome{position:relative;border:0;border-radius:3px;background:#fbefc4;box-shadow:0 8px 20px rgba(36,68,58,.14);rotate:-.8deg;margin-top:26px}
-.welcome:before,.ch-card:before,.doc-card:before,.panel:before{content:"";position:absolute;top:-11px;left:50%;translate:-50% 0;width:80px;height:22px;background:rgba(226,194,108,.8);rotate:-3deg;z-index:2}
+.welcome:before,.ch-card:before,.doc-card:before{content:"";position:absolute;top:-11px;left:50%;translate:-50% 0;width:80px;height:22px;background:rgba(226,194,108,.8);rotate:-3deg;z-index:2}
 .welcome-name{font-family:Kalam,cursive;font-size:26px;color:#24443A}
 .welcome-sub{font-family:Kalam,cursive;font-size:16px;color:#3d4b45}
 .sec-head{font-family:Kalam,cursive;font-size:22px;text-transform:none;letter-spacing:0;color:#24443A}
@@ -26,7 +26,6 @@ body{font-family:Montserrat,'Segoe UI',system-ui,sans-serif;background:#F3F0E8 r
 .ch-btn,.back-btn,.tab,.ttab{border-radius:255px 12px 225px 12px/12px 225px 12px 255px;box-shadow:2px 2px 0 rgba(36,68,58,.2)}
 .ch-tests{border-top:2px dashed #E2C26C}
 .empty-note{border-radius:3px;font-family:Kalam,cursive;font-size:16px;background:#fbefc4}
-.panel{position:relative}
 .ch-card.locked{opacity:1}
 .ch-name,.ch-card.locked .ch-name{color:#1d3a30;font-weight:700}
 .ch-num{color:#9a7a22;font-weight:700}
