@@ -88,6 +88,12 @@
   #inkBar button.sw.active{background:transparent; border-color:var(--navy);}
   #inkBar button:disabled{opacity:.3; cursor:default;}
   #inkBar i{border-radius:50%; display:block;} #inkBar .sw i{width:21px; height:21px;} #inkBar .sz i{background:currentColor;}
+  #inkBar [data-pal] i{background:conic-gradient(#3E5428,#B07A5A,#E8C2BF,#CCD4DF,#B2CAA6,#F8DEBC,#3E5428);}
+  #inkPal{position:fixed; z-index:61; display:grid; grid-template-columns:repeat(6,42px); gap:4px; padding:8px; background:var(--card); border:1.5px solid var(--gold); border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,.2);}
+  #inkPal[hidden]{display:none;}
+  #inkPal button{width:42px; height:42px; padding:0; display:flex; align-items:center; justify-content:center; border:2px solid transparent; border-radius:10px; background:transparent; cursor:pointer;}
+  #inkPal button.active{border-color:var(--navy);}
+  #inkPal i{width:30px; height:30px; border-radius:50%; display:block; box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);}
   #inkGrip{grid-column:1/-1; height:20px; line-height:18px; text-align:center; font-size:15px; letter-spacing:2px; color:var(--navy); cursor:move; touch-action:none; user-select:none;}
   #inkBar.shut{grid-template-columns:36px;}
   #inkBar.shut>:not([data-ink="open"]), #inkBar:not(.shut)>[data-ink="open"]{display:none;}
@@ -98,7 +104,8 @@
     #inkGrip{display:none;}
     body.inking{padding-bottom:64px;}
   }
-  @media print{ #inkBar,#inkText{display:none;} }
+  body.inking .mba-nav{display:none !important;} /* the site's bottom bar comes back when the pen is closed */
+  @media print{ #inkBar,#inkPal,#inkText{display:none;} }
 
   @media (max-aspect-ratio: 1/1), (max-width:700px){
     body{overflow-y:auto; align-items:flex-start;}
@@ -2285,6 +2292,11 @@ setControlsLocked(false);
   const NS='http://www.w3.org/2000/svg';
   const ink=document.createElementNS(NS,'svg'); ink.id='ink'; document.body.appendChild(ink);
   const COL=['#1a1a1a','#c62828','#1565c0','#2e7d32','#F5C400'], CNAME=['Black','Red','Blue','Green','Yellow'];
+  /* extra colours behind the palette button: 6 deep, then 6 soft (from entry 11) */
+  const EXTRA=[['Leaf green','#3E5428'],['Deep sage','#596553'],['Charcoal','#504647'],['Cocoa','#6E5547'],['Terracotta','#B07A5A'],['Rose','#C79292'],['Soft sage','#B2CAA6'],['Soft olive','#C4C290'],['Soft pink','#E8C2BF'],['Soft blue','#CCD4DF'],['Kraft','#DDBEA7'],['Butter','#F8DEBC']], SOFT=11;
+  EXTRA.forEach(x=>{ CNAME.push(x[0]); COL.push(x[1]); });
+  /* a soft colour highlights as itself on the cream page, with the words still clear */
+  const soften=c=>'rgb('+[255,253,248].map((p,i)=>Math.max(0,Math.min(255,Math.round((parseInt(c.substr(1+i*2,2),16)-.6*p)/.4))))+')';
   const SIZE=[2.5,5,9], SNAME=['Thin','Medium','Thick'];
   const st={tool:'mouse', w:0, col:{pen:1,hi:4,line:2,arrow:1,text:2}};
   let marks={}, past=[], future=[], n=0, live=null;
@@ -2294,10 +2306,24 @@ setControlsLocked(false);
   const ib=k=>`<button type="button" data-ink="${k}" title="${NAME[k]}" aria-label="${NAME[k]}"><svg viewBox="0 0 24 24"><path d="${I[k]}"/></svg></button>`;
   const bar=document.createElement('div'); bar.id='inkBar'; bar.className='shut';
   bar.innerHTML='<div id="inkGrip" title="Drag to move the tools">⋮⋮⋮</div>'+['open','mouse','pen','hi','line','arrow','text','move','erase'].map(ib).join('')
-    +COL.map((c,i)=>`<button type="button" class="sw" data-col="${i}" title="${CNAME[i]}" aria-label="${CNAME[i]}"><i style="background:${c}"></i></button>`).join('')
+    +COL.slice(0,5).map((c,i)=>`<button type="button" class="sw" data-col="${i}" title="${CNAME[i]}" aria-label="${CNAME[i]}"><i style="background:${c}"></i></button>`).join('')
+    +'<button type="button" class="sw" data-pal title="More colours" aria-label="More colours" aria-expanded="false"><i></i></button>'
     +SIZE.map((s,i)=>`<button type="button" class="sz" data-w="${i}" title="${SNAME[i]}" aria-label="${SNAME[i]}"><i style="width:${5+i*5}px;height:${5+i*5}px"></i></button>`).join('')
     +['undo','redo','clear','shut'].map(ib).join('');
   document.body.appendChild(bar);
+  const pal=document.createElement('div'); pal.id='inkPal'; pal.hidden=true; const palBtn=bar.querySelector('[data-pal]');
+  pal.innerHTML=EXTRA.map((x,i)=>`<button type="button" data-col="${i+5}" title="${x[0]}" aria-label="${x[0]}"><i style="background:${x[1]}"></i></button>`).join('');
+  document.body.appendChild(pal);
+  function showPal(on){
+    pal.hidden=!on; palBtn.setAttribute('aria-expanded',on); if(!on) return;
+    const b=palBtn.getBoundingClientRect(), t=bar.getBoundingClientRect(), w=pal.offsetWidth, h=pal.offsetHeight, side=t.height>t.width;
+    pal.style.left=Math.max(6,Math.min(innerWidth-w-6, side?(t.right+8+w>innerWidth?t.left-w-8:t.right+8):b.left+b.width/2-w/2))+'px';
+    pal.style.top=Math.max(6,Math.min(innerHeight-h-6, side?b.top+b.height/2-h/2:t.top-h-8))+'px';
+  }
+  const pick=i=>{ st.tool=drawTool(); st.col[st.tool]=i; showPal(false); paintBar(); };
+  pal.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) pick(+b.dataset.col); });
+  document.addEventListener('pointerdown',e=>{ if(!pal.hidden&&!pal.contains(e.target)&&!palBtn.contains(e.target)) showPal(false); },true);
+  addEventListener('resize',()=>showPal(false));
 
   /* drag the toolbar out of the way */
   let grab=null; const grip=bar.querySelector('#inkGrip');
@@ -2310,6 +2336,8 @@ setControlsLocked(false);
   function paintBar(){
     bar.querySelectorAll('[data-ink]').forEach(b=>b.classList.toggle('active',b.dataset.ink===st.tool));
     bar.querySelectorAll('[data-col]').forEach(b=>b.classList.toggle('active',+b.dataset.col===st.col[drawTool()]));
+    pal.querySelectorAll('[data-col]').forEach(b=>b.classList.toggle('active',+b.dataset.col===st.col[drawTool()]));
+    const x=st.col[drawTool()]; palBtn.classList.toggle('active',x>4); palBtn.firstChild.style.background=x>4?COL[x]:'';
     bar.querySelectorAll('[data-w]').forEach(b=>b.classList.toggle('active',+b.dataset.w===st.w));
     bar.querySelector('[data-ink="undo"]').disabled=!(past.length&&past[past.length-1].q===currentQ);
     bar.querySelector('[data-ink="redo"]').disabled=!(future.length&&future[future.length-1].q===currentQ);
@@ -2319,6 +2347,7 @@ setControlsLocked(false);
   bar.addEventListener('click',e=>{
     const b=e.target.closest('button'); if(!b) return;
     const k=b.dataset.ink; b.blur();
+    if(b===palBtn){ showPal(pal.hidden); return; }
     if(b.dataset.col){ st.tool=drawTool(); st.col[st.tool]=+b.dataset.col; }
     else if(b.dataset.w) st.w=+b.dataset.w;
     else if(k==='open'){ bar.classList.remove('shut'); st.tool='pen'; }
@@ -2355,7 +2384,7 @@ setControlsLocked(false);
   const at=(o,e)=>[rnd((e.clientX-o.x)/o.s),rnd((e.clientY-o.y)/o.s)];
 
   function shape(m){
-    const c=COL[m.c], w=m.w; let e;
+    const c=m.t==='hi'&&m.c>=SOFT?soften(COL[m.c]):COL[m.c], w=m.w; let e;
     if(m.t==='text'){
       e=document.createElementNS(NS,'text');
       e.setAttribute('font-size',m.f); e.setAttribute('font-weight','600'); e.setAttribute('font-family',"'Crimson Pro',Georgia,serif"); e.setAttribute('fill',c);

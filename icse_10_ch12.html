@@ -2882,6 +2882,255 @@ if (document.readyState === "loading"){
 
 </script>
 
+<!-- ============ Full-page pen: draws over the page, changes nothing in it ============ -->
+<style>
+  /* full-page digital ink (replaces the mini notepad) */
+  #ink{position:absolute; top:0; left:0; width:100%; max-width:none; max-height:none; z-index:35; pointer-events:none; overflow:hidden;}
+  #ink.on{pointer-events:auto; touch-action:none; cursor:crosshair;}
+  #ink.move{cursor:move;} #ink.text{cursor:text;} #ink.erase{cursor:cell;}
+  #inkBar{position:fixed; z-index:60; left:6px; bottom:6px; display:grid; grid-template-columns:32px 32px; gap:2px; padding:3px;
+    background:var(--card-bg); border:1.5px solid var(--gold); border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,.2);}
+  #inkBar button{width:32px; height:36px; padding:0; display:flex; align-items:center; justify-content:center; border:1.5px solid transparent; border-radius:8px; background:transparent; color:var(--navy); cursor:pointer;}
+  #inkBar button svg{width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
+  #inkBar button.active{background:var(--navy); color:#fff;}
+  #inkBar button.sw.active{background:transparent; border-color:var(--navy);}
+  #inkBar button:disabled{opacity:.3; cursor:default;}
+  #inkBar i{border-radius:50%; display:block;} #inkBar .sw i{width:21px; height:21px;} #inkBar .sz i{background:currentColor;}
+  #inkBar [data-pal] i{background:conic-gradient(#3E5428,#B07A5A,#E8C2BF,#CCD4DF,#B2CAA6,#F8DEBC,#3E5428);}
+  #inkPal{position:fixed; z-index:61; display:grid; grid-template-columns:repeat(6,42px); gap:4px; padding:8px; background:var(--card-bg); border:1.5px solid var(--gold); border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,.2);}
+  #inkPal[hidden]{display:none;}
+  #inkPal button{width:42px; height:42px; padding:0; display:flex; align-items:center; justify-content:center; border:2px solid transparent; border-radius:10px; background:transparent; cursor:pointer;}
+  #inkPal button.active{border-color:var(--navy);}
+  #inkPal i{width:30px; height:30px; border-radius:50%; display:block; box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);}
+  #inkGrip{grid-column:1/-1; height:20px; line-height:18px; text-align:center; font-size:15px; letter-spacing:2px; color:var(--navy); cursor:move; touch-action:none; user-select:none;}
+  #inkBar.shut{grid-template-columns:36px;}
+  #inkBar.shut>:not([data-ink="open"]), #inkBar:not(.shut)>[data-ink="open"]{display:none;}
+  #inkText{position:absolute; z-index:55; min-width:200px; padding:2px 6px; border:1.5px dashed var(--gold); background:var(--card-bg); font-family:'Crimson Pro',Georgia,serif; font-weight:600; line-height:1.25; resize:both;}
+  #inkBar.shut{bottom:66px;}
+  /* a strip along the bottom, so it never sits on a question */
+  #inkBar:not(.shut){display:flex; max-width:calc(100% - 12px); overflow-x:auto;}
+  #inkBar:not(.shut) button{flex:0 0 36px;}
+  #inkGrip{display:none;}
+  body.inking{padding-bottom:64px;}
+  body.inking .mba-nav{display:none !important;} /* the site's bottom bar comes back when the pen is closed */
+  @media print{ #ink,#inkBar,#inkPal,#inkText{display:none !important;} body.inking{padding-bottom:0;} }
+</style>
+<script>
+/* ---------- digital ink over the whole page: pen, highlighter, line, arrow, text, move, eraser ----------
+   Marks are kept per tab and held to the card or box they were drawn on, so they stay put when a
+   solution opens. Tapping a button still presses it with the pen on; two fingers scroll the page. */
+(function(){
+  const $=id=>document.getElementById(id), root=$('questionContainer');
+  /* the tab on screen, named by its first card (card ids are unique across tabs) */
+  const view=()=>{ const c=root.querySelector('.qcard,.concept-card'), t=document.querySelector('.nav-tab.active'); return (t?t.dataset.tab:'')+':'+(c?c.id:''); };
+  const NS='http://www.w3.org/2000/svg';
+  const ink=document.createElementNS(NS,'svg'); ink.id='ink'; document.body.appendChild(ink);
+  const COL=['#1a1a1a','#c62828','#1565c0','#2e7d32','#F5C400'], CNAME=['Black','Red','Blue','Green','Yellow'];
+  /* extra colours behind the palette button: 6 deep, then 6 soft (from entry 11) */
+  const EXTRA=[['Leaf green','#3E5428'],['Deep sage','#596553'],['Charcoal','#504647'],['Cocoa','#6E5547'],['Terracotta','#B07A5A'],['Rose','#C79292'],['Soft sage','#B2CAA6'],['Soft olive','#C4C290'],['Soft pink','#E8C2BF'],['Soft blue','#CCD4DF'],['Kraft','#DDBEA7'],['Butter','#F8DEBC']], SOFT=11;
+  EXTRA.forEach(x=>{ CNAME.push(x[0]); COL.push(x[1]); });
+  /* a soft colour highlights as itself on the cream page, with the words still clear */
+  const soften=c=>'rgb('+[255,253,248].map((p,i)=>Math.max(0,Math.min(255,Math.round((parseInt(c.substr(1+i*2,2),16)-.6*p)/.4))))+')';
+  const SIZE=[2.5,5,9], SNAME=['Thin','Medium','Thick'];
+  const st={tool:'mouse', w:0, col:{pen:1,hi:4,line:2,arrow:1,text:2}};
+  let marks={}, past=[], future=[], n=0, live=null, tap=null;
+
+  const I={open:'M4 20l4-1L20 7l-3-3L5 16z',mouse:'M5 3l14 8-6 2-2 6z',pen:'M4 20l4-1L20 7l-3-3L5 16z',hi:'M9 15l-3-3 9-9 6 6-9 9zM6 12l-2 6 3 0 2-3M3 21h18',line:'M4 20L20 4',arrow:'M4 20L20 4M11 4h9v9',text:'M5 6V4h14v2M12 4v16M9 20h6',move:'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3',erase:'M8 20l-5-5L14 4l6 6L10 20zM8 20h13M9 9l6 6',undo:'M8 5L3 10l5 5M3 10h11a6 6 0 010 12h-3',redo:'M16 5l5 5-5 5M21 10H10a6 6 0 000 12h3',clear:'M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7',shut:'M5 5l14 14M19 5L5 19'};
+  const NAME={open:'Open pen tools',mouse:'Mouse (pen off)',pen:'Pen',hi:'Highlighter',line:'Straight line',arrow:'Arrow',text:'Text note',move:'Move a mark',erase:'Eraser',undo:'Undo',redo:'Redo',clear:'Clear marks on this screen',shut:'Close pen tools'};
+  const ib=k=>`<button type="button" data-ink="${k}" title="${NAME[k]}" aria-label="${NAME[k]}"><svg viewBox="0 0 24 24"><path d="${I[k]}"/></svg></button>`;
+  const bar=document.createElement('div'); bar.id='inkBar'; bar.className='shut';
+  bar.innerHTML='<div id="inkGrip" title="Drag to move the tools">⋮⋮⋮</div>'+['open','mouse','pen','hi','line','arrow','text','move','erase'].map(ib).join('')
+    +COL.slice(0,5).map((c,i)=>`<button type="button" class="sw" data-col="${i}" title="${CNAME[i]}" aria-label="${CNAME[i]}"><i style="background:${c}"></i></button>`).join('')
+    +'<button type="button" class="sw" data-pal title="More colours" aria-label="More colours" aria-expanded="false"><i></i></button>'
+    +SIZE.map((s,i)=>`<button type="button" class="sz" data-w="${i}" title="${SNAME[i]}" aria-label="${SNAME[i]}"><i style="width:${5+i*5}px;height:${5+i*5}px"></i></button>`).join('')
+    +['undo','redo','clear','shut'].map(ib).join('');
+  document.body.appendChild(bar);
+  const pal=document.createElement('div'); pal.id='inkPal'; pal.hidden=true; const palBtn=bar.querySelector('[data-pal]');
+  pal.innerHTML=EXTRA.map((x,i)=>`<button type="button" data-col="${i+5}" title="${x[0]}" aria-label="${x[0]}"><i style="background:${x[1]}"></i></button>`).join('');
+  document.body.appendChild(pal);
+  function showPal(on){
+    pal.hidden=!on; palBtn.setAttribute('aria-expanded',on); if(!on) return;
+    const b=palBtn.getBoundingClientRect(), t=bar.getBoundingClientRect(), w=pal.offsetWidth, h=pal.offsetHeight, side=t.height>t.width;
+    pal.style.left=Math.max(6,Math.min(innerWidth-w-6, side?(t.right+8+w>innerWidth?t.left-w-8:t.right+8):b.left+b.width/2-w/2))+'px';
+    pal.style.top=Math.max(6,Math.min(innerHeight-h-6, side?b.top+b.height/2-h/2:t.top-h-8))+'px';
+  }
+  const pick=i=>{ st.tool=drawTool(); st.col[st.tool]=i; showPal(false); paintBar(); };
+  pal.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) pick(+b.dataset.col); });
+  document.addEventListener('pointerdown',e=>{ if(!pal.hidden&&!pal.contains(e.target)&&!palBtn.contains(e.target)) showPal(false); },true);
+  addEventListener('resize',()=>showPal(false));
+
+  /* drag the toolbar out of the way */
+  let grab=null; const grip=bar.querySelector('#inkGrip');
+  grip.addEventListener('pointerdown',e=>{ const r=bar.getBoundingClientRect(); grab=[e.clientX-r.left,e.clientY-r.top]; grip.setPointerCapture(e.pointerId); });
+  grip.addEventListener('pointermove',e=>{ if(!grab) return; const r=bar.getBoundingClientRect(); bar.style.transform='none';
+    bar.style.left=Math.max(0,Math.min(innerWidth-r.width,e.clientX-grab[0]))+'px'; bar.style.top=Math.max(0,Math.min(innerHeight-r.height,e.clientY-grab[1]))+'px'; });
+  ['pointerup','pointercancel'].forEach(t=>grip.addEventListener(t,()=>{ grab=null; }));
+
+  const drawTool=()=> st.tool in st.col ? st.tool : 'pen';
+  function paintBar(){
+    bar.querySelectorAll('[data-ink]').forEach(b=>b.classList.toggle('active',b.dataset.ink===st.tool));
+    bar.querySelectorAll('[data-col]').forEach(b=>b.classList.toggle('active',+b.dataset.col===st.col[drawTool()]));
+    pal.querySelectorAll('[data-col]').forEach(b=>b.classList.toggle('active',+b.dataset.col===st.col[drawTool()]));
+    const x=st.col[drawTool()]; palBtn.classList.toggle('active',x>4); palBtn.firstChild.style.background=x>4?COL[x]:'';
+    bar.querySelectorAll('[data-w]').forEach(b=>b.classList.toggle('active',+b.dataset.w===st.w));
+    bar.querySelector('[data-ink="undo"]').disabled=!(past.length&&past[past.length-1].q===view());
+    bar.querySelector('[data-ink="redo"]').disabled=!(future.length&&future[future.length-1].q===view());
+    ink.setAttribute('class', st.tool==='mouse' ? '' : 'on '+st.tool);
+    document.body.classList.toggle('inking',!bar.classList.contains('shut'));
+  }
+  bar.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    const k=b.dataset.ink; b.blur();
+    if(b===palBtn){ showPal(pal.hidden); return; }
+    if(b.dataset.col){ st.tool=drawTool(); st.col[st.tool]=+b.dataset.col; }
+    else if(b.dataset.w) st.w=+b.dataset.w;
+    else if(k==='open'){ bar.classList.remove('shut'); st.tool='pen'; }
+    else if(k==='shut'){ bar.classList.add('shut'); bar.removeAttribute('style'); st.tool='mouse'; }
+    else if(k==='undo') undo();
+    else if(k==='redo') redo();
+    else if(k==='clear'){ const keep=mine().filter(m=>{ const g=node(m), b=g&&g.getBoundingClientRect(); return !b||!(b.width||b.height)||b.bottom<0||b.top>innerHeight; }); if(keep.length<mine().length) commit(keep); }
+    else st.tool=k;
+    paintBar();
+  });
+
+  /* marks of the tab on screen; undo/redo only ever touch that tab */
+  const mine=()=>marks[view()]||[];
+  function commit(next){ past.push({q:view(),m:mine()}); future=[]; marks[view()]=next; drawAll(); }
+  function step(from,to){ const h=from[from.length-1]; if(!h||h.q!==view()) return; from.pop(); to.push({q:h.q,m:mine()}); marks[h.q]=h.m; drawAll(); }
+  const undo=()=>step(past,future), redo=()=>step(future,past);
+  document.addEventListener('keydown',e=>{
+    if(!(e.ctrlKey||e.metaKey) || /^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return;
+    const k=e.key.toLowerCase();
+    if(k==='z'){ e.preventDefault(); e.shiftKey?redo():undo(); } else if(k==='y'){ e.preventDefault(); redo(); }
+  });
+
+  /* what a mark is attached to: the smallest box under it inside its card, or the page itself */
+  const CARD='.qcard,.concept-card', BOX='.solution-panel,.subpart-card,.given-box,.formula-box,.working-box,.answer-box,.figure-card,.q-fig,.qfigure,.concept-fig,.concept-formula,.mcq-options,.ar-options';
+  const page=()=>document.querySelector('main.wrap')||document.body;
+  function anchor(x,y){
+    const cards=[...root.querySelectorAll(CARD)].filter(c=>c.offsetHeight);
+    if(!cards.length||y<cards[0].getBoundingClientRect().top) return 'page';
+    const card=cards.find(c=>c.getBoundingClientRect().bottom>=y)||cards[cards.length-1]; let k=card.id;
+    card.querySelectorAll(BOX).forEach((b,i)=>{ const r=b.getBoundingClientRect(); if(r.height&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom) k=card.id+'/'+i; });
+    return k;
+  }
+  function place(k){ // null while that box is closed or filtered out
+    let b=page();
+    if(k!=='page'){ const [c,i]=k.split('/'); b=$(c); if(b&&i) b=b.querySelectorAll(BOX)[i]; }
+    const r=b&&b.getBoundingClientRect(); return r&&r.width ? {x:r.left,y:r.top,s:r.width/600} : null;
+  }
+  const rnd=v=>Math.round(v*100)/100;
+  const at=(o,e)=>[rnd((e.clientX-o.x)/o.s),rnd((e.clientY-o.y)/o.s)];
+
+  function shape(m){
+    const c=m.t==='hi'&&m.c>=SOFT?soften(COL[m.c]):COL[m.c], w=m.w; let e;
+    if(m.t==='text'){
+      e=document.createElementNS(NS,'text');
+      e.setAttribute('font-size',m.f); e.setAttribute('font-weight','600'); e.setAttribute('font-family',"'Crimson Pro',Georgia,serif"); e.setAttribute('fill',c);
+      m.s.split('\n').forEach((s,i)=>{ const q=document.createElementNS(NS,'tspan'); q.setAttribute('x',m.p[0][0]); q.setAttribute('y',m.p[0][1]+m.f*(.9+i*1.25)); q.textContent=s||' '; e.appendChild(q); });
+    } else {
+      e=document.createElementNS(NS,'path'); const p=m.p; let d='M'+p[0];
+      if(m.t==='line'||m.t==='arrow'){
+        const a=p[0], b=p[p.length-1]; d+=' L'+b;
+        if(m.t==='arrow'){ const g=Math.atan2(b[1]-a[1],b[0]-a[0]), L=m.h; [2.6,-2.6].forEach(k=>{ d+=` M${b} L${b[0]+L*Math.cos(g+k)},${b[1]+L*Math.sin(g+k)}`; }); }
+      } else if(p.length<3) d+=' L'+(p[1]||[p[0][0]+.05,p[0][1]]);
+      else { for(let i=1;i<p.length-1;i++) d+=` Q${p[i]} ${(p[i][0]+p[i+1][0])/2},${(p[i][1]+p[i+1][1])/2}`; d+=' L'+p[p.length-1]; }
+      const set=(k,v)=>e.setAttribute(k,v);
+      set('d',d); set('fill','none'); set('stroke',c); set('stroke-width',w); set('stroke-linecap','round'); set('stroke-linejoin','round');
+      if(m.t==='hi') set('opacity','.4');
+    }
+    if(m.dx||m.dy) e.setAttribute('transform',`translate(${m.dx} ${m.dy})`);
+    e.dataset.id=m.id; return e;
+  }
+  function layout(){
+    ink.style.height=Math.max(innerHeight,document.body.getBoundingClientRect().bottom+scrollY)+'px';
+    const o=ink.getBoundingClientRect();
+    [...ink.children].forEach(g=>{ const p=place(g.dataset.k); g.style.display=p?'':'none'; if(p) g.setAttribute('transform',`translate(${p.x-o.left} ${p.y-o.top}) scale(${p.s})`); });
+  }
+  function group(k){ let g=[...ink.children].find(z=>z.dataset.k===k); if(!g){ g=document.createElementNS(NS,'g'); g.dataset.k=k; ink.appendChild(g); } return g; }
+  function drawAll(){ ink.textContent=''; mine().forEach(m=>group(m.k).appendChild(shape(m))); layout(); paintBar(); }
+  let due=0; const refresh=()=>{ if(!due) due=requestAnimationFrame(()=>{ due=0; layout(); }); };
+
+  function hit(e){
+    const far=(p,a,b)=>{ const vx=b[0]-a[0],vy=b[1]-a[1],L=vx*vx+vy*vy,t=L?Math.max(0,Math.min(1,((p[0]-a[0])*vx+(p[1]-a[1])*vy)/L)):0; return Math.hypot(p[0]-a[0]-t*vx,p[1]-a[1]-t*vy); };
+    for(const m of [...mine()].reverse()){
+      const o=place(m.k); if(!o) continue; const q=at(o,e), p=[q[0]-(m.dx||0),q[1]-(m.dy||0)];
+      if(m.t==='text'){ const b=node(m).getBBox(), k=6/o.s; if(p[0]>b.x-k&&p[0]<b.x+b.width+k&&p[1]>b.y-k&&p[1]<b.y+b.height+k) return m; }
+      else for(let i=0;i<m.p.length;i++) if(far(p,m.p[i],m.p[Math.min(i+1,m.p.length-1)])<9/o.s+m.w/2) return m;
+    }
+    return null;
+  }
+  const node=m=>ink.querySelector(`[data-id="${m.id}"]`);
+  const swap=(m,to)=>mine().flatMap(z=>z.id===m.id?(to?[to]:[]):[z]);
+
+  /* two fingers scroll the page */
+  const touch=new Map(); let pan=false;
+  const lift=e=>{ touch.delete(e.pointerId); if(!touch.size) pan=false; };
+  ['pointerup','pointercancel'].forEach(t=>addEventListener(t,lift,true));
+  /* a tap (not a stroke) on a button, option or tick box presses it */
+  function press(e){
+    const u=document.elementsFromPoint(e.clientX,e.clientY).find(z=>!ink.contains(z)), b=u&&u.closest('button,a,label,input,.mcq-opt,.ar-opt,.search-result-item');
+    if(!b) return false; if(b.matches('input')) b.focus(); b.click(); return true;
+  }
+  ink.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='touch') touch.set(e.pointerId,[e.clientX,e.clientY]);
+    if(touch.size>1){ e.preventDefault(); if(live){ const L=live; live=null; if(L.t==='erase') marks[L.q]=L.before; drawAll(); } pan=true; return; }
+    if(e.button||live) return; e.preventDefault();
+    if($('inkText')){ $('inkText').blur(); return; }
+    const t=st.tool;
+    ink.setPointerCapture(e.pointerId); tap=[e.clientX,e.clientY];
+    if(t==='text'){ live={t,pid:e.pointerId}; return; }
+    if(t==='erase'){ live={t,pid:e.pointerId,q:view(),before:mine()}; rub(e); return; }
+    if(t==='move'){ const m=hit(e); live={t,pid:e.pointerId}; if(m) live={t,pid:e.pointerId,m,o:place(m.k),x:e.clientX,y:e.clientY,e:node(m)}; return; }
+    const k=anchor(e.clientX,e.clientY), o=place(k), px=SIZE[st.w];
+    const m={id:++n,k,t,c:st.col[t],w:rnd((t==='hi'?px*4+8:px)/o.s),h:rnd((12+px*2)/o.s),p:[at(o,e)]};
+    live={t,pid:e.pointerId,m,o,e:shape(m)}; group(k).appendChild(live.e); layout();
+  });
+  function rub(e){ const m=hit(e); if(m){ node(m).remove(); marks[view()]=swap(m,null); } }
+  ink.addEventListener('pointermove',e=>{
+    if(pan&&touch.has(e.pointerId)){ const a=touch.get(e.pointerId); scrollBy(0,(a[1]-e.clientY)/touch.size); touch.set(e.pointerId,[e.clientX,e.clientY]); return; }
+    if(!live||e.pointerId!==live.pid) return;
+    if(tap&&Math.hypot(e.clientX-tap[0],e.clientY-tap[1])>6) tap=null;
+    if(live.t==='text'||(live.t==='move'&&!live.m)) return;
+    const c=e.getCoalescedEvents?e.getCoalescedEvents():[], evs=c.length?c:[e];
+    if(live.t==='erase'){ evs.forEach(rub); return; }
+    if(live.t==='move'){ live.d=[rnd((live.m.dx||0)+(e.clientX-live.x)/live.o.s),rnd((live.m.dy||0)+(e.clientY-live.y)/live.o.s)]; live.e.setAttribute('transform',`translate(${live.d})`); return; }
+    evs.forEach(v=>live.m.p.push(at(live.o,v)));
+    const s=shape(live.m); live.e.replaceWith(s); live.e=s;
+  });
+  function finish(e){
+    if(!live||e.pointerId!==live.pid) return; const L=live; live=null;
+    if(tap&&e.type==='pointerup'&&!(L.t==='erase'&&mine()!==L.before)&&!(L.t==='move'&&L.m)&&!(L.t==='text'&&hit(e))&&press(e)){ drawAll(); return; }
+    if(L.t==='text'){ if(tap){ const h=hit(e); write(h&&h.t==='text'?h:null,e); } return; }
+    if(L.t==='erase'){ const now=mine(); if(now!==L.before){ marks[view()]=L.before; commit(now); } return; }
+    if(L.t==='move'){ if(L.d) commit(swap(L.m,{...L.m,dx:L.d[0],dy:L.d[1]})); return; }
+    if(L.t==='line'||L.t==='arrow'){ if(L.m.p.length<2) return drawAll(); L.m.p=[L.m.p[0],L.m.p[L.m.p.length-1]]; }
+    commit([...mine(),L.m]);
+  }
+  ink.addEventListener('pointerup',finish); ink.addEventListener('pointercancel',finish);
+
+  function write(m,e){ // new note, or edit an existing one; tap anywhere outside to finish
+    const k=m?m.k:anchor(e.clientX,e.clientY), o=place(k), q=view(), a=document.createElement('textarea'); a.id='inkText';
+    const p=m?[m.p[0][0]+(m.dx||0),m.p[0][1]+(m.dy||0)]:at(o,e), f=m?m.f:rnd((20+st.w*8)/o.s);
+    a.value=m?m.s:''; a.setAttribute('aria-label','Text note');
+    a.style.cssText=`left:${Math.max(4,Math.min(o.x+p[0]*o.s-7,innerWidth-216))}px;top:${scrollY+Math.max(4,Math.min(o.y+p[1]*o.s-3,innerHeight-90))}px;font-size:${f*o.s}px;color:${COL[m?m.c:st.col.text]}`;
+    document.body.appendChild(a); a.focus({preventScroll:true});
+    let done=false;
+    const save=()=>{ if(done) return; done=true; const s=a.value.trim(); a.remove(); if(q!==view()) return;
+      if(m){ if(s!==m.s) commit(swap(m,s?{...m,s}:null)); }
+      else if(s) commit([...mine(),{id:++n,k,t:'text',c:st.col.text,f,w:0,s,p:[p]}]); };
+    a.addEventListener('blur',save);
+    a.addEventListener('keydown',v=>{ if(v.key==='Escape') save(); });
+  }
+
+  new MutationObserver(()=>{ live=null; drawAll(); }).observe(root,{childList:true}); // another tab or exercise
+  new MutationObserver(refresh).observe(root,{subtree:true,attributes:true,attributeFilter:['class','style','hidden']}); // solution opened, filter used
+  new ResizeObserver(refresh).observe(document.body); addEventListener('resize',refresh);
+  if(document.fonts) document.fonts.ready.then(refresh);
+  paintBar(); layout();
+})();
+</script>
+
 <script src="nav.js"></script>
 </body>
 </html>
