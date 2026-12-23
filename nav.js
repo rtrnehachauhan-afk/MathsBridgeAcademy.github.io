@@ -14,7 +14,7 @@
   var EXTRAS={cbse_10:['tests','practice'],icse_10:['tests','practice']};
   var SHORT={tests:'Tests',practice:'Practice'};
 
-  var m=location.pathname.match(/(\w+?_\d+)_(ch\d+|tests|practice)\.html$/);
+  var m=location.pathname.match(/(\w+?_\d+)_(ch\d+|tests|practice)(?:\.html)?$/);
   if(!m) return;
   var key=m[1];
   var pages=(CHAPTERS[key]||[]).map(function(n){return 'ch'+n;}).concat(EXTRAS[key]||[]);

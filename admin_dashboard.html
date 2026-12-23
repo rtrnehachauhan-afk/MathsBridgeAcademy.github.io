@@ -277,18 +277,12 @@ async function findTests(ch,board,clsnum){
   return out;
 }
 
-// Check auth
-const raw=sessionStorage.getItem('mba_user');
-if(!raw){window.location.href='login.html';}
-const user=JSON.parse(raw);
-if(user.username!=='neha'){window.location.href='dashboard.html';}
-
 // Render all panels
 Object.keys(CHAPTERS).forEach(renderPanel);
 
 function logout(){
   sessionStorage.removeItem('mba_user');
-  window.location.href='login.html';
+  window.location.href='/cdn-cgi/access/logout';
 }
 </script>
 </body>

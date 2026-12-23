@@ -76,6 +76,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#F5F0E8;color:#1a1a1
     <div class="tb-right">
       <span class="badge" id="badge-board"></span>
       <span class="badge badge-cls" id="badge-cls"></span>
+      <button class="logout-btn" onclick="location.href='login.html'">Change class</button>
       <button class="logout-btn" onclick="logout()">Logout</button>
     </div>
   </div>
@@ -275,7 +276,7 @@ if(!chapters.length){
 
 function logout(){
   sessionStorage.removeItem('mba_user');
-  window.location.href='login.html';
+  window.location.href='/cdn-cgi/access/logout';
 }
 </script>
 </body>

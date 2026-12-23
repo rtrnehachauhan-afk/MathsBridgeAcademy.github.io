@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Student Login — Maths Bridge Academy</title>
+<title>Choose Your Class — Maths Bridge Academy</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#618985">
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json" crossorigin="use-credentials">
 <link rel="preload" href="assets/fonts/montserrat-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Montserrat;font-weight:400;font-display:swap;src:url(assets/fonts/montserrat-latin-400-normal.woff2) format('woff2')}
@@ -25,18 +25,13 @@ body{font-family:Montserrat,'Segoe UI',system-ui,sans-serif;background:#F3F0E8;c
 .logo-sub{display:inline-block;font-size:12px;color:#fff;background:#24443A;letter-spacing:.14em;text-transform:uppercase;font-weight:800;padding:5px 14px;border-radius:14px}
 .logo-tagline{font-family:Kalam,cursive;font-size:20px;color:#24443A;margin-top:8px;font-weight:700}
 .divider{height:10px;margin:0 auto 22px;width:150px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 10'%3E%3Cpath d='M3 7 C 40 2, 100 2, 147 6' fill='none' stroke='%23E2C26C' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat}
-.field{margin-bottom:16px}
-.field label{display:block;font-size:11px;font-weight:800;color:#24443A;text-transform:uppercase;letter-spacing:.1em;margin-bottom:7px}
-.field input{width:100%;background:#F3F0E8;border:2px solid rgba(36,68,58,.18);border-radius:12px;padding:13px 16px;font-size:16px;color:#1d2b25;outline:none;transition:border-color .15s,box-shadow .15s;font-family:inherit}
-.field input:focus{border-color:#24443A;box-shadow:0 0 0 4px rgba(226,194,108,.35)}
-.field input::placeholder{color:#9aa39f}
-.err{background:#FFF0F0;color:#8B0000;border:1px solid #ffcccc;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:600;margin-bottom:16px;display:none}
-.err.show{display:block}
 .btn{width:100%;padding:14px;background:#24443A;border:none;border-radius:12px;font-size:16px;font-weight:800;color:#fff;cursor:pointer;transition:all .15s;margin-top:4px;font-family:inherit;letter-spacing:.03em}
 .btn:hover{background:#1a3229;box-shadow:0 6px 18px rgba(36,68,58,.3);transform:translateY(-1px)}
 .footer{text-align:center;margin-top:18px;font-size:12px;color:#5d6b65}
 .footer span{color:#C9A84C;font-weight:800}
 .back{margin-top:22px;font-size:14px;font-weight:800;color:#24443A;text-decoration:none;border-bottom:2px solid #E2C26C}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick .btn{text-align:center;text-decoration:none;margin:0}
 </style>
 </head>
 <body>
@@ -45,80 +40,28 @@ body{font-family:Montserrat,'Segoe UI',system-ui,sans-serif;background:#F3F0E8;c
 <div class="card">
   <div class="logo">
     <img src="assets/img/logo.webp" alt="Maths Bridge Academy">
-    <div class="logo-sub">Student Portal</div>
+    <div class="logo-sub">Choose your class</div>
     <div class="logo-tagline">Mentored by Neha Ma'am</div>
   </div>
   <div class="divider"></div>
 
-  <div class="field">
-    <label>Username</label>
-    <input type="text" id="uname" placeholder="Enter your username" autocomplete="off">
+  <div class="pick">
+    <a class="btn" href="#" data-b="ICSE" data-c="VIII">ICSE 8</a><a class="btn" href="#" data-b="CBSE" data-c="VIII">CBSE 8</a>
+    <a class="btn" href="#" data-b="ICSE" data-c="IX">ICSE 9</a><a class="btn" href="#" data-b="CBSE" data-c="IX">CBSE 9</a>
+    <a class="btn" href="#" data-b="ICSE" data-c="X">ICSE 10</a><a class="btn" href="#" data-b="CBSE" data-c="X">CBSE 10</a>
   </div>
-  <div class="field">
-    <label>Password</label>
-    <input type="password" id="pwd" placeholder="Enter your password" onkeydown="if(event.key==='Enter')login()">
-  </div>
-
-  <div class="err" id="err">Incorrect username or password. Please try again.</div>
-  <button class="btn" onclick="login()">Login →</button>
 
   <div class="footer">Maths Bridge Academy<br><span>ICSE &amp; CBSE</span> &nbsp;·&nbsp; Class 8–10</div>
 </div>
 <a class="back" href="./">← Back to home</a>
 
 <script>
-const STUDENTS = {
-  "kavya":      { pwd:"9930725285",  board:"ICSE", cls:"X",    name:"Kavya Jha" },
-  "viyan":      { pwd:"9619072983",  board:"ICSE", cls:"X",    name:"Viyan Pawar" },
-  "anvay":      { pwd:"7738385813",  board:"ICSE", cls:"X",    name:"Anvay D Desai" },
-  "ayush":      { pwd:"9920175535",  board:"ICSE", cls:"X",    name:"Ayush Chandwadkar" },
-  "aarav":      { pwd:"9920175535",  board:"ICSE", cls:"X",    name:"Aarav Chandwadkar" },
-  "avani":      { pwd:"809700064",   board:"ICSE", cls:"X",    name:"Avani Dhawan" },
-  "shreya":     { pwd:"9167056257",  board:"CBSE", cls:"X",    name:"Shreya Vinosh" },
-  "maitreya":   { pwd:"9022970269",  board:"CBSE", cls:"X",    name:"Maitreya Bharat Sonawane" },
-  "rishi":      { pwd:"8454854775",  board:"CBSE", cls:"X",    name:"Rishi Yadav" },
-  "vaishnav":   { pwd:"7021778984",  board:"CBSE", cls:"X",    name:"Vaishnav Santosh Kadam" },
-  "asmi":       { pwd:"8850567773",  board:"CBSE", cls:"X",    name:"Asmi Bhushan Gharat" },
-  "dhanishta":  { pwd:"7600991695",  board:"CBSE", cls:"IX",   name:"Dhanishta Sukesh Sawant" },
-  "kritesh":    { pwd:"7045947571",  board:"ICSE", cls:"VIII", name:"Kritesh Vikas Pawar" },
-  "rudransh":   { pwd:"8369056052",  board:"CBSE", cls:"X",    name:"Rudransh Gupta" },
-  "medha":      { pwd:"9920518732",  board:"ICSE", cls:"IX",   name:"Medha Rajesh" },
-  "akshara":    { pwd:"9004443991",  board:"CBSE", cls:"IX",   name:"Akshara Sinha" },
-  "vaansh_s":   { pwd:"9029022101",  board:"CBSE", cls:"X",    name:"Vaansh Solanki" },
-  "gurnika":    { pwd:"9999935135",  board:"ICSE", cls:"IX",   name:"Gurnika Paul" },
-  "avdhut":     { pwd:"7709243437",  board:"CBSE", cls:"X",    name:"Avdhut Nitin Bhoite" },
-  "anay":       { pwd:"9867964830",  board:"ICSE", cls:"IX",   name:"Anay Kiran Chinivar" },
-  "arjun":      { pwd:"9819199361",  board:"ICSE", cls:"IX",   name:"Arjun Utture" },
-  "anaya":      { pwd:"7738166636",  board:"ICSE", cls:"IX",   name:"Anaya Mohite" },
-  "vaansh_y":   { pwd:"961952548",   board:"CBSE", cls:"X",    name:"Vaansh Yadav" },
-  "gurkeerat":  { pwd:"9930619311",  board:"ICSE", cls:"IX",   name:"Gurkeerat Singh Gujral" },
-  "jeet":       { pwd:"9820081642",  board:"ICSE", cls:"IX",   name:"Jeet Parmar" },
-  "jeevika":    { pwd:"7019713934",  board:"CBSE", cls:"IX",   name:"Jeevika Gupta" },
-  "sadhna":     { pwd:"9082826419",  board:"CBSE", cls:"X",    name:"Sadhna" },
-  "neha":       { pwd:"9892005310",  board:"CBSE", cls:"X",    name:"Neha", admin:true },
-  "srivini":    { pwd:"8056567044",  board:"CBSE", cls:"X",    name:"Srivinn Narayanaa" },
-  "tanishka":   { pwd:"8652612619",  board:"ICSE", cls:"IX",   name:"Tanishka Chauhan" },
-  "madhav":     { pwd:"7798989578",  board:"CBSE", cls:"X",     name:"Madhav Yadav" },
-  "maira":      { pwd:"9515110275",  board:"CBSE", cls:"X",     name:"Maira Khanna" },
-  "jivisha":    { pwd:"9892855411",  board:"CBSE", cls:"IX",    name:"Jivisha Kadu" },
-  "krishna":    { pwd:"8879916957",  board:"CBSE", cls:"IX",    name:"Krishna Mohanty" },
-  "miheera":    { pwd:"9930936882",  board:"CBSE", cls:"IX",    name:"Miheera Malkar" },
-};
-
-function login(){
-  const u=document.getElementById('uname').value.trim().toLowerCase();
-  const p=document.getElementById('pwd').value.trim();
-  const err=document.getElementById('err');
-  const s=STUDENTS[u];
-  if(s && s.pwd===p){
-    err.classList.remove('show');
-    sessionStorage.setItem('mba_user',JSON.stringify({username:u,name:s.name,board:s.board,cls:s.cls,admin:s.admin||false}));
-    window.location.href=s.admin?'admin_dashboard.html':'dashboard.html';
-  } else {
-    err.classList.add('show');
-    document.getElementById('pwd').value='';
-  }
-}
+// No passwords here: Cloudflare Access checks who may open the site. This page only picks the class.
+document.querySelectorAll('.pick a').forEach(a=>a.onclick=e=>{
+  e.preventDefault();
+  sessionStorage.setItem('mba_user',JSON.stringify({name:'Student',board:a.dataset.b,cls:a.dataset.c}));
+  window.location.href='dashboard.html';
+});
 </script>
 </body>
 </html>
