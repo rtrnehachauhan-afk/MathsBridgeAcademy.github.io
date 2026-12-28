@@ -112,27 +112,34 @@ function switchTest(i,el){
   document.getElementById('panel-'+i).classList.add('active');
 }
 
-// Check each PDF's existence; grey out + disable card if missing (mirrors dashboard.html pattern)
-for(let i=1;i<=TEST_COUNT;i++){
-  fetch(FOLDER+PREFIX+'test'+i+'_qp.pdf',{method:'HEAD'}).then(r=>{if(!r.ok) document.getElementById('qp-'+i).classList.add('doc-missing');}).catch(()=>document.getElementById('qp-'+i).classList.add('doc-missing'));
-  fetch(FOLDER+PREFIX+'test'+i+'_ak.pdf',{method:'HEAD'}).then(r=>{if(!r.ok) document.getElementById('ak-'+i).classList.add('doc-missing');}).catch(()=>document.getElementById('ak-'+i).classList.add('doc-missing'));
+// Check a PDF; grey out + disable its card if missing. File names, first one found is used:
+// cbse9_ch4_8_14_test1_qp.pdf (chapters from cbse9_tests.txt), else cbse9_test1_qp.pdf
+const has=u=>fetch(u,{method:'HEAD',cache:'no-store'}).then(r=>r.ok).catch(()=>false);
+async function findDoc(i,kind,chs){
+  const el=document.getElementById(kind+'-'+i);
+  const urls=[FOLDER+PREFIX+'test'+i+'_'+kind+'.pdf'];
+  if(chs) urls.unshift(FOLDER+PREFIX+'ch'+chs.join('_')+'_test'+i+'_'+kind+'.pdf');
+  for(const u of urls) if(await has(u)){ el.href=u; return; }
+  el.classList.add('doc-missing');
 }
 
 // Mixed-chapter labels: tests/cbse9_tests.txt has one line per test, "1: 1, 2, 3" = Test 1 covers Ch 1, 2, 3.
 // Chapter names come from dashboard.html. A test with no line just shows "Test N".
 const getText=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.text():'').catch(()=>'');
 Promise.all([getText(FOLDER+PREFIX+'tests.txt'),getText('dashboard.html')]).then(([txt,dash])=>{
-  const names={};
+  const names={}, chsOf={};
   for(const m of dash.matchAll(/name:"([^"]+)"[^}]*?file:"cbse_9_ch(\d+)\.html"/g)) names[m[2]]=m[1].trim();
   txt.split(/\r?\n/).forEach(line=>{
     const m=line.match(/^\s*(?:test\s*)?(\d+)\s*[:=-](.*)$/i);
     const chs=m?m[2].match(/\d+/g):null;
     if(!chs||!document.getElementById('tab-'+m[1])) return;
+    chsOf[m[1]]=chs;
     const label='Test '+m[1]+' · Ch '+chs.join(', ');
     document.getElementById('tab-'+m[1]).textContent=label;
     document.querySelectorAll('[data-t="'+m[1]+'"]').forEach(e=>e.textContent=label);
     document.getElementById('chs-'+m[1]).innerHTML='<b>Chapters in this test</b><br>'+chs.map(c=>'Ch '+c+(names[c]?' – '+names[c]:'')).join('<br>');
   });
+  for(let i=1;i<=TEST_COUNT;i++){ findDoc(i,'qp',chsOf[i]); findDoc(i,'ak',chsOf[i]); }
 });
 
 // Auth check (same pattern as dashboard.html)
