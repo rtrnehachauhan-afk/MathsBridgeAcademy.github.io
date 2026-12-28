@@ -28,6 +28,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#F5F0E8;color:#1a1a1
 .test-panel{display:none}
 .test-panel.active{display:block}
 
+.test-chs{margin-bottom:16px;font-size:14px;line-height:1.7;color:#1A3D28}
 .doc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
 .doc-card{background:#fff;border-radius:14px;padding:22px 20px;border:1px solid #E2D9C6;box-shadow:0 2px 12px rgba(45,90,61,.06);text-decoration:none;display:flex;flex-direction:column;gap:10px;transition:transform .15s,box-shadow .15s}
 .doc-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(45,90,61,.15)}
@@ -79,6 +80,7 @@ const panelsEl = document.getElementById('test-panels');
 for(let i=1;i<=TEST_COUNT;i++){
   const tab=document.createElement('div');
   tab.className='ttab'+(i===1?' active':'');
+  tab.id='tab-'+i;
   tab.textContent='Test '+i;
   tab.onclick=()=>switchTest(i,tab);
   tabsEl.appendChild(tab);
@@ -87,16 +89,17 @@ for(let i=1;i<=TEST_COUNT;i++){
   panel.className='test-panel'+(i===1?' active':'');
   panel.id='panel-'+i;
   panel.innerHTML=`
+    <div class="test-chs" id="chs-${i}"></div>
     <div class="doc-grid">
       <a class="doc-card doc-qp" id="qp-${i}" href="${FOLDER}${PREFIX}test${i}_qp.pdf" target="_blank" rel="noopener">
         <div class="doc-icon">📄</div>
         <div class="doc-title">Question Paper</div>
-        <div class="doc-sub">Test ${i}</div>
+        <div class="doc-sub" data-t="${i}">Test ${i}</div>
       </a>
       <a class="doc-card doc-ak" id="ak-${i}" href="${FOLDER}${PREFIX}test${i}_ak.pdf" target="_blank" rel="noopener">
         <div class="doc-icon">🔑</div>
         <div class="doc-title">Answer Key</div>
-        <div class="doc-sub">Test ${i}</div>
+        <div class="doc-sub" data-t="${i}">Test ${i}</div>
       </a>
     </div>`;
   panelsEl.appendChild(panel);
@@ -109,11 +112,36 @@ function switchTest(i,el){
   document.getElementById('panel-'+i).classList.add('active');
 }
 
-// Check each PDF's existence; grey out + disable card if missing (mirrors dashboard.html pattern)
-for(let i=1;i<=TEST_COUNT;i++){
-  fetch(FOLDER+PREFIX+'test'+i+'_qp.pdf',{method:'HEAD'}).then(r=>{if(!r.ok) document.getElementById('qp-'+i).classList.add('doc-missing');}).catch(()=>document.getElementById('qp-'+i).classList.add('doc-missing'));
-  fetch(FOLDER+PREFIX+'test'+i+'_ak.pdf',{method:'HEAD'}).then(r=>{if(!r.ok) document.getElementById('ak-'+i).classList.add('doc-missing');}).catch(()=>document.getElementById('ak-'+i).classList.add('doc-missing'));
+// Check a PDF; grey out + disable its card if missing. File names, first one found is used:
+// cbse10_ch4_8_14_test7_qp.pdf or cbse10_mcq_test5_qp.pdf (tag from cbse10_tests.txt), else cbse10_test5_qp.pdf
+const has=u=>fetch(u,{method:'HEAD',cache:'no-store'}).then(r=>r.ok).catch(()=>false);
+async function findDoc(i,kind,tag){
+  const el=document.getElementById(kind+'-'+i);
+  const urls=[FOLDER+PREFIX+'test'+i+'_'+kind+'.pdf'];
+  if(tag) urls.unshift(FOLDER+PREFIX+tag+'_test'+i+'_'+kind+'.pdf');
+  for(const u of urls) if(await has(u)){ el.href=u; return; }
+  el.classList.add('doc-missing');
 }
+
+// Labels: tests/cbse10_tests.txt has one line per test, "7: 1, 2, 3" = Test 7 covers Ch 1, 2, 3; "5: MCQ Test" = a name.
+// Chapter names come from dashboard.html. A test with no line just shows "Test N".
+const getText=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.text():'').catch(()=>'');
+Promise.all([getText(FOLDER+PREFIX+'tests.txt'),getText('dashboard.html')]).then(([txt,dash])=>{
+  const names={}, tagOf={};
+  for(const m of dash.matchAll(/name:"([^"]+)"[^}]*?file:"cbse_10_ch(\d+)\.html"/g)) names[m[2]]=m[1].trim();
+  txt.split(/\r?\n/).forEach(line=>{
+    const m=line.match(/^\s*(?:test\s*)?(\d+)\s*[:=-](.*)$/i);
+    const text=m?m[2].trim():'';
+    if(!text||!document.getElementById('tab-'+m[1])) return;
+    const chs=/^[\d\s,]+$/.test(text)?text.match(/\d+/g):null;   // only numbers = chapters, anything else = name
+    tagOf[m[1]]=chs?'ch'+chs.join('_'):text.toLowerCase().replace(/&|\btest\b/g,'').trim().replace(/[^a-z0-9]+/g,'_');
+    const label='Test '+m[1]+' · '+(chs?'Ch '+chs.join(', '):text);
+    document.getElementById('tab-'+m[1]).textContent=label;
+    document.querySelectorAll('[data-t="'+m[1]+'"]').forEach(e=>e.textContent=label);
+    if(chs) document.getElementById('chs-'+m[1]).innerHTML='<b>Chapters in this test</b><br>'+chs.map(c=>'Ch '+c+(names[c]?' – '+names[c]:'')).join('<br>');
+  });
+  for(let i=1;i<=TEST_COUNT;i++){ findDoc(i,'qp',tagOf[i]); findDoc(i,'ak',tagOf[i]); }
+});
 
 // Auth check (same pattern as dashboard.html)
 const raw=sessionStorage.getItem('mba_user');

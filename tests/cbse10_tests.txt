@@ -1,0 +1,10 @@
+What each CBSE Class 10 test is. One line per test: test number, then chapters or a name.
+Example -> Test 7 with Ch 1, 2 and 3 is written as    7: 1, 2, 3
+Write your lines below this one.
+
+1: Full Syllabus (Textbook)
+2: Full Syllabus
+3: Full Syllabus
+4: Full Syllabus
+5: MCQ Test
+6: A&R Test
