@@ -6,5 +6,6 @@ Write your lines below this one.
 2: Full Syllabus
 3: Full Syllabus
 4: Full Syllabus
-5: MCQ Test
-6: A&R Test
+5: Full Syllabus
+6: MCQ Test
+7: A&R Test
