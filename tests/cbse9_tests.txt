@@ -1,0 +1,4 @@
+Which chapters are in each CBSE Class 9 test. One line per test, test number then chapters.
+Example -> Test 1 with Ch 1, 2 and 3 is written as    1: 1, 2, 3
+Write your lines below this one.
+
