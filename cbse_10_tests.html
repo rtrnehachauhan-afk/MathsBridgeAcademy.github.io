@@ -113,12 +113,13 @@ function switchTest(i,el){
 }
 
 // Check a PDF; grey out + disable its card if missing. File names, first one found is used:
-// cbse10_ch4_8_14_test7_qp.pdf or cbse10_mcq_test5_qp.pdf (tag from cbse10_tests.txt), else cbse10_test5_qp.pdf
+// cbse10_ch4_8_14_test7_qp.pdf or cbse10_mcq_test5_qp.pdf (tag from cbse10_tests.txt),
+// also cbse10_ar_qp.pdf / cbse10_testmcq_qp.pdf, else cbse10_test5_qp.pdf
 const has=u=>fetch(u,{method:'HEAD',cache:'no-store'}).then(r=>r.ok).catch(()=>false);
 async function findDoc(i,kind,tag){
   const el=document.getElementById(kind+'-'+i);
   const urls=[FOLDER+PREFIX+'test'+i+'_'+kind+'.pdf'];
-  if(tag) urls.unshift(FOLDER+PREFIX+tag+'_test'+i+'_'+kind+'.pdf');
+  if(tag) urls.unshift(...[tag+'_test'+i,tag,'test'+tag].map(n=>FOLDER+PREFIX+n+'_'+kind+'.pdf'));
   for(const u of urls) if(await has(u)){ el.href=u; return; }
   el.classList.add('doc-missing');
 }
