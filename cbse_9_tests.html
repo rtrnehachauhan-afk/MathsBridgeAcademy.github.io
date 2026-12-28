@@ -114,12 +114,13 @@ function switchTest(i,el){
 
 // Check a PDF; grey out + disable its card if missing. File names, first one found is used:
 // cbse9_ch4_8_14_test1_qp.pdf (chapters from cbse9_tests.txt), else cbse9_test1_qp.pdf
-const has=u=>fetch(u,{method:'HEAD',cache:'no-store'}).then(r=>r.ok).catch(()=>false);
+// Returns the upload time, added to the link as ?v= so phones never open an old saved copy of a replaced PDF.
+const has=u=>fetch(u,{method:'HEAD',cache:'no-store'}).then(r=>r.ok&&(Date.parse(r.headers.get('last-modified'))||1)).catch(()=>false);
 async function findDoc(i,kind,chs){
   const el=document.getElementById(kind+'-'+i);
   const urls=[FOLDER+PREFIX+'test'+i+'_'+kind+'.pdf'];
   if(chs) urls.unshift(FOLDER+PREFIX+'ch'+chs.join('_')+'_test'+i+'_'+kind+'.pdf');
-  for(const u of urls) if(await has(u)){ el.href=u; return; }
+  for(const u of urls){ const v=await has(u); if(v){ el.href=u+'?v='+v; return; } }
   el.classList.add('doc-missing');
 }
 
