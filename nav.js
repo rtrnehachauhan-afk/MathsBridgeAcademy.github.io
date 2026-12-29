@@ -61,6 +61,7 @@
     'body{padding-bottom:72px}'
   ].join('');
   document.head.appendChild(css);
+  var xm=document.createElement('script'); xm.src='assets/xmas.js'; document.head.appendChild(xm); // temporary Christmas colours, delete after 3 Jan 2027
 
   function link(p,dir){
     if(!p) return '<a href="#" class="mba-off" aria-disabled="true">'+(dir<0?'&larr; Prev':'Next &rarr;')+'</a>';
