@@ -10,11 +10,15 @@
   var lights='content:"";position:absolute;left:0;right:0;height:10px;pointer-events:none;background:'+
     [bulb('#C4574F',0),bulb('#D7AB71',28),bulb('#7F9A72',56)].join(',');
   var greet='"Merry Christmas & Happy New Year 2027"';
+  var st=function(n){return 'url(assets/xmas/'+n+'.webp)';};   // original drawn stickers
+  var corners='body:before,body:after{content:"";position:fixed;bottom:8px;width:118px;height:118px;z-index:0;pointer-events:none}'+
+    'body:before{left:4px;background:'+st('snowman')+' center/contain no-repeat}body:after{right:4px;background:'+st('tree')+' center/contain no-repeat}';
   var css=[
     // nav bar at the foot of tests / practice / chapter pages
     '.mba-nav{border-color:'+RED+'!important}',
     '.mba-nav a,.mba-nav button,.mba-menu a b{color:'+RED+'!important}',
-    '.mba-nav .mba-home{background:'+RED+'!important;border-color:'+RED+'!important;color:#fff!important}'
+    '.mba-nav .mba-home{background:'+RED+'!important;border-color:'+RED+'!important;color:#fff!important}',
+    '.mba-nav:before{content:"";position:absolute;left:-14px;top:-20px;width:36px;height:36px;pointer-events:none;background:'+st('holly')+' center/contain no-repeat}'
   ];
   var bg='body{background:#F3E9D3 '+flake+'}';
   if(document.querySelector('link[href*="journal-portal"]')) css.push(bg,
@@ -27,12 +31,24 @@
     '.ch-btn,.tab,.ttab{border-color:'+RED+';color:'+RED+'}',
     '.ch-btn:hover,.tab.active,.ttab.active{background:'+RED+';border-color:'+RED+';color:#fff}',
     '.ch-btn.t{border-color:'+PINE+';color:'+PINE+'}.ch-btn.t:hover,.ch-btn.t.on{background:'+PINE+';color:#fff}',
-    '.doc-qp{border-top:4px solid '+RED+'}.doc-ak{border-top:4px solid '+PINE+'}');
+    '.doc-qp{border-top:4px solid '+RED+'}.doc-ak{border-top:4px solid '+PINE+'}',
+    // a sticker on every card, tree + gift on the welcome note
+    ['bells','candy','gift','stocking','ginger','bauble','wreath','snowman','star'].map(function(n,k){
+      return '.ch-card:nth-child(9n+'+(k+1)+'){--st:'+st(n)+'}';}).join(''),
+    '.doc-qp{--st:'+st('gift')+'}.doc-ak{--st:'+st('star')+'}',
+    '.ch-card,.doc-card{background-image:var(--st),repeating-linear-gradient(transparent 0 25px,rgba(63,91,73,.09) 25px 26px);background-repeat:no-repeat,repeat;background-position:right 8px top 10px,0 0;background-size:52px,auto}',
+    '.ch-num,.ch-name,.doc-title{padding-right:46px}',
+    '.welcome{padding-right:190px;background-image:'+st('tree')+','+st('gift')+';background-repeat:no-repeat;background-position:right 12px center,right 104px bottom 6px;background-size:104px,66px}',
+    '@media(max-width:600px){.welcome{padding-right:92px;background-size:80px,0;background-position:right 6px center,0 0}}',
+    '@media(min-width:1340px){'+corners+'}');
   else if(/\/login(\.html)?$/.test(location.pathname)) css.push(bg,
     '.card{background:'+PAPER+';border-color:'+GOLD+';box-shadow:10px 10px 0 '+RED+',0 20px 50px rgba(107,36,34,.18)}',
     '.card:before{content:'+greet+';background:'+PINE+';letter-spacing:.02em;white-space:nowrap}',
     '.logo-sub,.btn{background:'+RED+'}.btn:hover{background:'+DARK+'}',
-    '.logo-tagline,.field label,.back{color:'+RED+'}.field input:focus{border-color:'+RED+'}');
+    '.logo-tagline,.field label,.back{color:'+RED+'}.field input:focus{border-color:'+RED+'}',
+    '.divider{height:52px;margin:-4px auto 8px;background:'+st('holly')+' center/contain no-repeat}',
+    '.card:after{content:"";position:absolute;right:-18px;bottom:-26px;width:84px;height:84px;pointer-events:none;background:'+st('poinsettia')+' center/contain no-repeat}',
+    '@media(min-width:800px){'+corners+'body:before,body:after{width:180px;height:180px}}');
   else if(document.querySelector('meta[property="og:type"]')) css.push(bg,
     ':root{--g:'+RED+';--g2:'+DARK+';--gold:'+GOLD+';--gold2:#A8743C;--cream:#F3E9D3;--y:'+BLUSH+';--gr:'+SAGE+'}',
     'nav:after{'+lights+';bottom:-5px}',
@@ -41,7 +57,24 @@
     '.si:nth-child(1){background:var(--gr)}.si:nth-child(2),.si:nth-child(3){background:var(--y)}',
     '.rv,.rv:nth-child(3){background:var(--y)}.rv:nth-child(2){background:var(--gr)}',
     '.note:before,.frame:before,.gi:nth-child(odd):before,.card.tape:nth-child(odd):before{background:'+candy+'!important}',
-    '.gi:nth-child(even):before,.card.tape:nth-child(even):before,.portal.tape:before{background:'+pine+'!important}');
+    '.gi:nth-child(even):before,.card.tape:nth-child(even):before,.portal.tape:before{background:'+pine+'!important}',
+    '.uline{height:54px;background:'+st('holly')+' center/contain no-repeat}.why .uline{width:54px}',
+    '.step{padding-top:52px;background-image:var(--st)!important;background-repeat:no-repeat!important;background-position:center 6px!important;background-size:44px!important}',
+    ['bells','gift','candy','star'].map(function(n,k){return '.step:nth-child('+(k+1)+'){--st:'+st(n)+'}';}).join(''));
+  // Home page: swap the school stickers and line doodles for Christmas ones
+  if(document.querySelector('meta[property="og:type"]')) document.addEventListener('DOMContentLoaded',function(){
+    var MAP={plane:['bells'],calculator:['gift',100],todo:['tree',150],ruler:['poinsettia',120],clip:['holly',56],coffee:['snowman',104],compass:['stocking',90],eraser:['candy',96]};
+    document.querySelectorAll('img.stk,img.plane').forEach(function(i){
+      var m=MAP[(i.getAttribute('src').match(/(\w+)\.webp/)||[])[1]]; if(!m) return;
+      i.src='assets/xmas/'+m[0]+'.webp'; if(m[1]) i.style.width=m[1]+'px';
+      if(m[0]==='poinsettia') i.style.left=i.style.bottom='-62px';
+    });
+    ['ginger','bauble','star','','wreath',''].forEach(function(n,k){
+      var d=document.querySelectorAll('svg.dz.dt')[k]; if(!n||!d) return;
+      d.innerHTML='<image href="assets/xmas/'+n+'.webp" width="100" height="100"/>'; d.setAttribute('viewBox','0 0 100 100');
+      d.style.width='76px'; d.style.opacity=1; d.style.rotate='8deg';
+    });
+  });
   var s=document.createElement('style'); s.id='xmas-theme'; s.textContent=css.join('\n');
   document.head.appendChild(s);
   var t=document.querySelector('meta[name="theme-color"]'); if(t) t.content=RED;
