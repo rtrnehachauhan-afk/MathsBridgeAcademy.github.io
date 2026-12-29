@@ -75,6 +75,24 @@
       d.style.width='76px'; d.style.opacity=1; d.style.rotate='8deg';
     });
   });
+  // Chapter pages: headers and concept titles only (questions and solutions stay plain); screen only, so PDFs print clean
+  else if(/_ch\d+\.html$/.test(location.pathname)){
+    var trio=st('tree')+','+st('snowman')+','+st('gift');
+    css.push('@media screen{',
+    '.site-header,header.top{position:relative}.topbar:after,.site-header:after,header.top:after{'+lights+';bottom:-6px}',
+    '.chapter-header{background:'+trio+';background-repeat:no-repeat;background-size:112px,96px,76px;background-position:right 4px top,right 112px top 12px,right 206px top 30px}',
+    '.chapter-title,.chapter-subtitle{padding-right:290px}',
+    'header.top{background-image:'+trio+';background-repeat:no-repeat;background-size:92px,80px,64px;background-position:right 12px bottom 8px,right 104px bottom 8px,right 186px bottom 8px}',
+    '.hero{background-image:'+st('tree')+','+st('gift')+';background-repeat:no-repeat;background-size:88px,58px;background-position:right 10px top 8px,right 96px top 34px}',
+    '.concept-title:after,.section-heading:after{content:"";display:inline-block;width:30px;height:30px;margin:-6px 0 -6px 8px;vertical-align:middle;flex:none;background:'+st('holly')+' center/contain no-repeat}',
+    ['bells','candy','gift','star','bauble','poinsettia'].map(function(n,k){
+      return '.concept-card:nth-child(6n+'+(k+1)+') .concept-title:after{background-image:'+st(n)+'}';}).join(''),
+    '#pageTitle:after{content:"";display:block;height:64px;margin-top:6px;background:'+trio+';background-repeat:no-repeat;background-size:64px;background-position:0 0,66px 0,132px 0}',
+    '}@media screen and (max-width:700px){',
+    '.chapter-header{background-size:78px,0,0;background-position:right -4px top -6px,0 0,0 0}.chapter-title,.chapter-subtitle{padding-right:76px}',
+    'header.top{padding-bottom:84px;background-size:72px,64px,52px;background-position:right 8px bottom 8px,right 80px bottom 8px,right 146px bottom 8px}',
+    '.hero{background-size:62px,0;background-position:right 4px top 4px,0 0}.h-lbl,.h-title,.h-sub{padding-right:44px}}');
+  }
   var s=document.createElement('style'); s.id='xmas-theme'; s.textContent=css.join('\n');
   document.head.appendChild(s);
   var t=document.querySelector('meta[name="theme-color"]'); if(t) t.content=RED;
