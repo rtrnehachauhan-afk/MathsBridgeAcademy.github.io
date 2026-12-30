@@ -73,14 +73,16 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#F5F0E8;color:#1a1a1
 const TEST_COUNT = 10;
 const FOLDER = 'tests/';
 const PREFIX = 'icse10_';
+const LABELS = {5:'Full Syllabus'};   // test number : name; a test not listed just shows "Test N"
 
 const tabsEl = document.getElementById('test-tabs');
 const panelsEl = document.getElementById('test-panels');
 
 for(let i=1;i<=TEST_COUNT;i++){
+  const label='Test '+i+(LABELS[i]?' · '+LABELS[i]:'');
   const tab=document.createElement('div');
   tab.className='ttab'+(i===1?' active':'');
-  tab.textContent='Test '+i;
+  tab.textContent=label;
   tab.onclick=()=>switchTest(i,tab);
   tabsEl.appendChild(tab);
 
@@ -92,12 +94,12 @@ for(let i=1;i<=TEST_COUNT;i++){
       <a class="doc-card doc-qp" id="qp-${i}" href="${FOLDER}${PREFIX}test${i}_qp.pdf" target="_blank" rel="noopener">
         <div class="doc-icon">📄</div>
         <div class="doc-title">Question Paper</div>
-        <div class="doc-sub">Test ${i}</div>
+        <div class="doc-sub">${label}</div>
       </a>
       <a class="doc-card doc-ak" id="ak-${i}" href="${FOLDER}${PREFIX}test${i}_ak.pdf" target="_blank" rel="noopener">
         <div class="doc-icon">🔑</div>
         <div class="doc-title">Answer Key</div>
-        <div class="doc-sub">Test ${i}</div>
+        <div class="doc-sub">${label}</div>
       </a>
     </div>`;
   panelsEl.appendChild(panel);
